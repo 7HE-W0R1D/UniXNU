@@ -15,6 +15,11 @@
     "title_zh": "a31pro"
   },
   {
+    "name": "models/ace3v",
+    "title": "ace3v",
+    "title_zh": "ace3v"
+  },
+  {
     "name": "models/ace6",
     "title": "ace6",
     "title_zh": "ace6"
@@ -45,6 +50,11 @@
     "title_zh": "andromeda"
   },
   {
+    "name": "models/annibale",
+    "title": "annibale",
+    "title_zh": "annibale"
+  },
+  {
     "name": "models/apollo",
     "title": "apollo",
     "title_zh": "apollo"
@@ -63,6 +73,11 @@
     "name": "models/aston",
     "title": "aston",
     "title_zh": "aston"
+  },
+  {
+    "name": "models/axrpuck",
+    "title": "axrpuck",
+    "title_zh": "axrpuck"
   },
   {
     "name": "models/babylon",
@@ -890,6 +905,11 @@
     "title_zh": "tb128fu"
   },
   {
+    "name": "models/tb321fu",
+    "title": "tb321fu",
+    "title_zh": "tb321fu"
+  },
+  {
     "name": "models/tb322fc",
     "title": "tb322fc",
     "title_zh": "tb322fc"
@@ -1013,6 +1033,11 @@
     "name": "models/xuanyuan",
     "title": "xuanyuan",
     "title_zh": "xuanyuan"
+  },
+  {
+    "name": "models/xueying",
+    "title": "xueying",
+    "title_zh": "xueying"
   },
   {
     "name": "models/xun",
