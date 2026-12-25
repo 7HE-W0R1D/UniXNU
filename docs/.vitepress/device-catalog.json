@@ -85,6 +85,11 @@
     "title_zh": "babylon"
   },
   {
+    "name": "models/baldur",
+    "title": "baldur",
+    "title_zh": "baldur"
+  },
+  {
     "name": "models/bbk-a2",
     "title": "bbk-a2",
     "title_zh": "bbk-a2"
@@ -585,6 +590,11 @@
     "title_zh": "negroni"
   },
   {
+    "name": "models/nezha",
+    "title": "nezha",
+    "title_zh": "nezha"
+  },
+  {
     "name": "models/nio",
     "title": "nio",
     "title_zh": "nio"
@@ -805,6 +815,11 @@
     "title_zh": "raphael"
   },
   {
+    "name": "models/rmx1901",
+    "title": "rmx1901",
+    "title_zh": "rmx1901"
+  },
+  {
     "name": "models/rmx1971",
     "title": "rmx1971",
     "title_zh": "rmx1971"
@@ -1013,6 +1028,11 @@
     "name": "models/violin",
     "title": "violin",
     "title_zh": "violin"
+  },
+  {
+    "name": "models/warsaw",
+    "title": "warsaw",
+    "title_zh": "warsaw"
   },
   {
     "name": "models/wayne",
