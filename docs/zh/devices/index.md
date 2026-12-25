@@ -129,6 +129,7 @@ fastboot flash boot_a boot-8gb.img
 | [一加 8 Pro](/zh/devices/models/instantnoodlep) | instantnoodlep | SM8250 | 3 |
 | [小米 13 Ultra](/zh/devices/models/ishtar) | ishtar | SM8550 | 3 |
 | [联想小新 Pad Pro 2021](/zh/devices/models/j716f) | j716f | SM8250 | 2 |
+| [Huawei nova 9 SE \(JLN-AL00, SM6225\)](/zh/devices/models/jln) | jln | SM6225 | 1 |
 | [LG V35 ThinQ](/zh/devices/models/judyp) | judyp | SDM845 | 1 |
 | [一加 8T](/zh/devices/models/kebab) | kebab | SM8250 | 3 |
 | [Xiaomi Redmi Note 3 \(Kenzo\) Snapdragon 650](/zh/devices/models/kenzo) | kenzo | MSM8956 | 1 |
@@ -231,11 +232,12 @@ fastboot flash boot_a boot-8gb.img
 | [Lenovo Xiaoxin Pad Pro 12.7 \(2023\) / TB371FC](/zh/devices/models/tb371fc) | tb371fc | SM8250 | 1 |
 | [Lenovo TB375FC \(MT6897 / MT8792\)](/zh/devices/models/tb375fc) | tb375fc | MT6897, mt6897 | 2 |
 | [Lenovo Xiaoxin Pad Pro GT \(TB710FU\)](/zh/devices/models/tb710fu) | tb710fu | SM8650, SM8650Q-AB | 3 |
+| [Lenovo Legion Y700 \(TB-9707F\), SM8250-AB, 8.8in 2560x1600 LCD](/zh/devices/models/tb9707f) | tb9707f | SM8250 | 1 |
 | [Xiaomi 12S Ultra \(thor\): UniXNU UEFI bring-up](/zh/devices/models/thor) | thor | SM8475 | 1 |
 | [小米 10S](/zh/devices/models/thyme) | thyme | SM8250 | 2 |
 | [Motorola moto s30 pro](/zh/devices/models/tundra) | tundra | SM8350 | 1 |
 | [一加 Ace 2 / 11R](/zh/devices/models/udon) | udon | SM8475 | 1 |
-| [小米平板 7 / POCO Pad X1](/zh/devices/models/uke) | uke | SM7675 | 7 |
+| [小米平板 7 / POCO Pad X1](/zh/devices/models/uke) | uke | SM7675, SM8635 | 8 |
 | [小米 10](/zh/devices/models/umi) | umi | SM8250 | 5 |
 | [Xiaomi 12S Pro \(unicorn, SM8475\): UniXNU UEFI bring-up](/zh/devices/models/unicorn) | unicorn | SM8475 | 2 |
 | [Unisoc 设备](/zh/devices/models/unisoc) | unisoc | Unisoc | 1 |

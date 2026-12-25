@@ -425,6 +425,11 @@
     "title_zh": "j716f"
   },
   {
+    "name": "models/jln",
+    "title": "jln",
+    "title_zh": "jln"
+  },
+  {
     "name": "models/judyp",
     "title": "judyp",
     "title_zh": "judyp"
@@ -933,6 +938,11 @@
     "name": "models/tb710fu",
     "title": "tb710fu",
     "title_zh": "tb710fu"
+  },
+  {
+    "name": "models/tb9707f",
+    "title": "tb9707f",
+    "title_zh": "tb9707f"
   },
   {
     "name": "models/thor",

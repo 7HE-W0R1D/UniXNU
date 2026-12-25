@@ -6,7 +6,7 @@
 
 REDMI K90 \(annibale, SM8750, Adreno 830\) UniXNU port. Default profile is iOS 27.2.1 \(24B156, iPhone18,2/V54AP\), 4 KiB CPU page tables. Kernel reaches arm\_init; early-boot panic work and driver bring-up are in progress.
 
-Source record: [porting.toml](https://github.com/AnnibaleK90-RunIOS/UniXNU-annibale/blob/34cfa961d52758e37a7e90fbdb2d2e47c0cde22e/porting.toml), `34cfa961d52758e37a7e90fbdb2d2e47c0cde22e`.
+Source record: [porting.toml](https://github.com/AnnibaleK90-RunIOS/UniXNU-annibale/blob/acc5126887b6d72e641e6e11ee3e9bbd36b08049/porting.toml), `acc5126887b6d72e641e6e11ee3e9bbd36b08049`.
 
 This page is generated from the device record.
 
