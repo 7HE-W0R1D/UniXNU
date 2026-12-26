@@ -195,6 +195,7 @@ For local builds and validation, see [Build and boot](/building), [porting steps
 | [Redmi K30 5G](/devices/models/picasso) | picasso | SM7250 | 9 |
 | [Xiaomi Pad 6](/devices/models/pipa) | pipa | SM8250 | 7 |
 | [OnePlus Ace 3 \(PJE110\)](/devices/models/pje110) | pje110 |  | 1 |
+| [OPPO Reno11 5G \(PJH110, MediaTek MT6896 / Dimensity 8200\) UniXNU bring-up](/devices/models/pjh110) | pjh110 | MT6896 | 1 |
 | [HUAWEI MateBook E 2019 \(SDM850\)](/devices/models/planck) | planck | SDM845 | 1 |
 | [OPPO Find X9 Ultra](/devices/models/pma120) | pma120 | SM8850 | 1 |
 | [Xiaomi Mi MIX 2S](/devices/models/polaris) | polaris | SDM845 | 4 |
