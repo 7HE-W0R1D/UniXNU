@@ -127,6 +127,7 @@ For local builds and validation, see [Build and boot](/building), [porting steps
 | [Xiaomi 14](/devices/models/houji) | houji | SM8650 | 5 |
 | [OnePlus Ace 5 Pro](/devices/models/hummer) | hummer | SM8750 | 2 |
 | [OnePlus Pad 3 Pro \(OPD2513 / OP6547L1, SM8850P, 12 GB RAM, 256 GB SAMSUNG UFS, 3392x2400\) \[12GB+256GB adaptation\]](/devices/models/iceland) | iceland | SM8850P | 3 |
+| [OnePlus 8 \(instantnoodle / IN2010, SM8250 kona, Adreno 650, QCA6390 Wi-Fi/BT, 1080x2400 panel, A/B slots\): UniXNU with the self-built Kebab kernel patch stack o](/devices/models/instantnoodle) | instantnoodle | SM8250 | 1 |
 | [OnePlus 8 Pro](/devices/models/instantnoodlep) | instantnoodlep | SM8250 | 3 |
 | [Xiaomi 13 Ultra](/devices/models/ishtar) | ishtar | SM8550 | 3 |
 | [Lenovo Tab P11 \(TB-J606F\)](/devices/models/j606f) | j606f | SM6115 | 1 |
@@ -214,7 +215,7 @@ For local builds and validation, see [Build and boot](/building), [porting steps
 | [realme GT2 Master Explorer \(RMX3551\): UniXNU UEFI bring-up](/devices/models/rmx3551) | rmx3551 | SM8475 | 1 |
 | [realme GT5 240W \(RMX3823\), kalama, 24 GiB, 1240x2772 AMOLED](/devices/models/rmx3823) | rmx3823 | SM8550 | 1 |
 | [Redmi Turbo 4 / POCO X7 Pro \(rodin\): Dimensity 8400-Ultra, 8/12/16 GiB LPDDR5X, 6.67" AMOLED 1220x2712, UFS](/devices/models/rodin) | rodin | MT6899, mt6899 | 2 |
-| [Xiaomi Redmi K70 Ultra \(rothko, MediaTek Dimensity 9300\)](/devices/models/rothko) | rothko | MT6989 | 1 |
+| [Xiaomi Redmi K70 Ultra \(rothko, MediaTek Dimensity 9300\)](/devices/models/rothko) | rothko | MT6989 | 2 |
 | [Xiaomi Redmi Note 12 Pro 5G \(ruby, MediaTek Dimensity 1080 / MT6877\)](/devices/models/ruby) | ruby | MT6877 | 1 |
 | [Xiaomi MIX Flip](/devices/models/ruyi) | ruyi | SM8650 | 4 |
 | [Xiaomi Mi 6](/devices/models/sagit) | sagit | MSM8998 | 3 |
@@ -241,6 +242,7 @@ For local builds and validation, see [Build and boot](/building), [porting steps
 | [Xiaomi 12S Ultra \(thor\): UniXNU UEFI bring-up](/devices/models/thor) | thor | SM8475 | 1 |
 | [Xiaomi Mi 10S](/devices/models/thyme) | thyme | SM8250 | 2 |
 | [Motorola moto s30 pro](/devices/models/tundra) | tundra | SM8350 | 1 |
+| [REDMI K Pad — single-core XNU early boot](/devices/models/turner) | turner | MT6991 | 1 |
 | [OnePlus Ace 2 / 11R](/devices/models/udon) | udon | SM8475 | 1 |
 | [Xiaomi Pad 7 / POCO Pad X1](/devices/models/uke) | uke | SM7675, SM8635 | 8 |
 | [Xiaomi Mi 10](/devices/models/umi) | umi | SM8250 | 5 |
@@ -264,6 +266,7 @@ For local builds and validation, see [Build and boot](/building), [porting steps
 | [Lenovo Yoga Slim 7x \(Snapdragon X Elite X1E-78-100, Adreno X1-85\): native EL1 4 KiB macOS 27.3 bring-up via stock ARM64 UEFI](/devices/models/yoga-slim7x) | yoga-slim7x | X1E-78-100 | 1 |
 | [Xiaomi Pad 6 Max 14](/devices/models/yudi) | yudi | SM8475 | 1 |
 | [Redmi Pad format-2 qualification candidate; boot Mu and cust UniXNU must remain separate](/devices/models/yunluo) | yunluo | MT6789 | 1 |
+| [ASUS Zenbook A14 UX3407QA \(Snapdragon X Plus X1P42100, Adreno X1-45\)](/devices/models/zenbook-a14) | zenbook-a14 | X1P42100 | 1 |
 | [Microsoft Surface Duo 2](/devices/models/zeta) | zeta | SM8350 | 1 |
 | [Xiaomi 12 Pro](/devices/models/zeus) | zeus | SM8450 | 1 |
 | [Xiaomi MIX Fold 2 \(zizhan, SM8475\): UniXNU bring-up derived from Pong](/devices/models/zizhan) | zizhan | SM8475 | 1 |

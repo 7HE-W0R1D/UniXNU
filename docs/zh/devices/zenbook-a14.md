@@ -1,0 +1,903 @@
+# ASUS Zenbook A14 UX3407QA \(Snapdragon X Plus X1P42100, Adreno X1-45\)
+
+[Ozymadias878/UniXNU-Zenbook](https://github.com/Ozymadias878/UniXNU-Zenbook)
+
+<div v-pre>
+
+ASUS Zenbook A14 UX3407QA \(Snapdragon X Plus X1P42100, Adreno X1-45, 16 GB\). macOS 27.3 starts from an external USB drive through the stock UEFI and runs the desktop on the GPU with keyboard, touchpad, Wi-Fi, speakers, headphones, microphones, HDMI, brightness and sleep. USB devices in the other ports do not work yet.
+
+源记录: [porting.toml](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/porting.toml), `b68392ab145ac012fdadd8f797de29a4fd59a1d7`.
+
+本页按设备记录自动生成。
+
+| 部分 | 状态 |
+| --- | --- |
+| [配置](#configuration) | `device-verified` |
+| [固件与启动](#firmware) | `device-verified` |
+| [CPU 与中断](#cpu) | `device-verified` |
+| [内存与 DMA](#memory) | `device-verified` |
+| [存储与根卷](#storage) | `device-verified` |
+| [显示](#display) | `device-verified` |
+| [输入](#input) | `device-verified` |
+| [GPU](#gpu) | `device-verified` |
+| [网络](#network) | `device-verified` |
+| [cellular](#cellular) | `not-applicable` |
+| [音频](#audio) | `device-verified` |
+| [usb-ports](#usb-ports) | `implemented` |
+| [hdmi](#hdmi) | `device-verified` |
+| [internal-drive](#internal-drive) | `implemented` |
+| [电源](#power) | `device-verified` |
+| [诊断](#diagnostics) | `device-verified` |
+| [镜像组装](#packaging) | `device-verified` |
+
+## 配置 {#configuration}
+
+`device-verified`
+
+组件: `ArmDTPlatform`, `ArmCpu`, `SoftwareAES`, `XnuPrelink`, `DarwinBoot`.
+
+### 硬件与依赖 {#configuration-inputs}
+
+- Hardware read from the running Windows of a UX3407QA \(UEFI UX3407QA.315\): X1P42100, 8 cores, 16 GB, 1920x1200 OLED.
+- Linux device trees hamoa.dtsi, purwa.dtsi and x1-asus-zenbook-a14.dtsi.
+- UniXNU at commit 6f346bb4616a5e04e97f7d8fbc5d6a301fb2e7f4 \(ccmd16/UniXNU\), which contains the arm64e macOS 27.3 profile this board selects.
+
+### 配置 {#configuration-configuration}
+
+- board.toml: schema\_version 2, soc\_source sm8750 for the shared Oryon support, os\_profile macos-27.3-26C5035r, defconfig zenbook\_a14\_macos\_defconfig.
+- CPU and GPU use 4 KiB pages. The Oryon cores of this chip have no 16 KiB granule.
+- feeds.toml pins the SoC and the Sm8550Platform kit. unixnu.lock pins the twelve Git sources that unixnu fetch resolves.
+- patches/xnu/purwa-series is applied before the macOS series, patches/xnu/series after it.
+
+### 操作步骤 {#configuration-procedure}
+
+- Run ./unixnu defconfig zenbook\_a14\_macos\_defconfig -D ../UniXNU-zenbook-a14 from the UniXNU checkout.
+- Run ./unixnu fetch and ./unixnu status --json. Expected: the commits of unixnu.lock.
+- Run scripts/package.sh --check --no-deps in this repository. Expected: "check done: 179 patches".
+- Read https://unixnu.com/porting/device-repository before changing board.toml or feeds.toml.
+
+### 开发经验 {#configuration-findings}
+
+- The components are those of UniXNU-yoga-slim7x, the X1E-78-100 port this repository started from. Results recorded there are not results for this board.
+- Setup Assistant asks AppleKeyStore for the volume identity status \(selector 84, command 0x1a\). Every error except "unsupported mode" makes it show "Manually Reformatted Disk Detected", so the software key store returns that error.
+- Setup Assistant does not finish without a Secure Enclave. tools/make-account-addon.py therefore writes a local account, the setup marker and automatic login into the runtime addon. The kernel writes these files to the Data volume at the first start.
+- The UniXNU device index uses board.description as the title of the device page, so it holds the model and the chips only.
+- UI scale is 1. A scale of 2 gives 960x600 points on this 1920x1200 panel.
+
+### 完成条件 {#configuration-completion}
+
+- unixnu status shows the profiles, sources and patch order above.
+- The resulting image starts macOS on the laptop.
+
+### 当前范围 {#configuration-limits}
+
+- One laptop has run this configuration.
+- Touch ID and other functions that need the Secure Enclave are not available.
+
+### 下一步 {#configuration-next_action}
+
+- Move to the current UniXNU main branch and compare unixnu status --json before and after.
+
+### 证据 {#configuration-evidence}
+
+- `device`: [macOS starts with this configuration, runs for 8.5 minutes and shuts down.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-39.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `fce2243ec9361acbb9e87b2ba94b2683f38e849d`.
+- `device`: [macOS 27.3 \(26C5035r\) starts with this configuration, runs for 20.5 minutes and shuts down.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+- `source`: [Source pins written by unixnu fetch at UniXNU 6f346bb4616a5e04e97f7d8fbc5d6a301fb2e7f4.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/unixnu.lock)
+
+## 固件与启动 {#firmware}
+
+`device-verified`
+
+组件: `DarwinBoot`.
+
+### 硬件与依赖 {#firmware-inputs}
+
+- The laptop's own ARM64 UEFI, version UX3407QA.315. No firmware volume is built or flashed.
+- An external USB drive with a GPT, a FAT32 EFI partition and an exFAT data partition.
+- Firmware files listed in proprietary-files.txt.
+
+### 配置 {#firmware-configuration}
+
+- board.toml \[payload\]: loader "payload", volume ZENA14, 200 MiB.
+- UniXNU.efi reads unixnu.toml from the EFI partition and starts DarwinBoot, which tools/patch-darwinboot-el2.py changes to accept entry at EL2.
+- Secure Boot is off.
+
+### 操作步骤 {#firmware-procedure}
+
+- Turn Secure Boot off in the UEFI settings.
+- Choose the USB drive in the one-time boot menu. Expected: loader text, then a progress bar.
+- When the loader stops, photograph the last line. The log on the drive does not exist yet at that point.
+
+### 开发经验 {#firmware-findings}
+
+- Secure Boot is enabled as shipped. The loader is not signed, so UEFI refuses it until Secure Boot is off.
+- UEFI enters the loader at EL2 and XNU runs at EL1. The patched DarwinBoot makes this transition.
+- The APSS watchdog at 0x17410000 belongs to the part of hamoa.dtsi that Purwa keeps.
+- A wrong CPU subtype on the kernel entry of the prelinked file makes the loader stop with "Load Error". patches/linux-host/unixnu-linux-arm64e.patch sets the right one for Linux builds.
+
+### 完成条件 {#firmware-completion}
+
+- UEFI starts the loader from USB.
+- DarwinBoot starts XNU at EL1 with the framebuffer and the memory map.
+
+### 当前范围 {#firmware-limits}
+
+- One UEFI version \(315\) is tested.
+- macOS starts from external USB only. The internal NVMe is not used.
+
+### 下一步 {#firmware-next_action}
+
+- Record the UEFI version and the result when another UX3407QA starts the drive.
+
+### 证据 {#firmware-evidence}
+
+- `device`: [UEFI UX3407QA.315 starts the loader and the kernel from the USB drive.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+## CPU 与中断 {#cpu}
+
+`device-verified`
+
+组件: `ArmCpu`, `ArmDTPlatform`.
+
+### 硬件与依赖 {#cpu-inputs}
+
+- Linux device trees hamoa.dtsi, purwa.dtsi and x1-asus-zenbook-a14.dtsi.
+- MPIDR affinities 0x0 to 0x300 and 0x10000 to 0x10300.
+- Generic timer at 24 MHz, GICv3, PSCI.
+
+### 配置 {#cpu-configuration}
+
+- dts/zenbook\_a14.dts lists 8 CPUs in 2 clusters.
+- patches/armcpu/purwa-8-cpu.patch sets 8 slots and the online mask 0xff.
+- Boot arguments: smp=1, armcpu-self-ipi=1, timebase-hz=24000000.
+
+### 操作步骤 {#cpu-procedure}
+
+- From the UniXNU checkout, build and pack as in docs/linux-build.md \(Linux\) or run tools/build-on-mac.sh esp \(Mac\).
+- Write the drive with tools/make-usb.ps1 and start from it as in docs/first-boot.md. Expected: the desktop.
+- Decode kernel-boot-log.bin with tools/read-yoga-boot-log.py and search for "Yoga SMP". Expected: up=0xff timer=0xff ipi=0xff.
+
+### 开发经验 {#cpu-findings}
+
+- The development kernel panics when a device register takes more than 500 us to answer. A release kernel does not. a14-slow-registers.patch removes this panic.
+- Purwa has two of the three CPU clusters of Hamoa. purwa.dtsi deletes cluster 2.
+- XNU keeps the UniXNU limits of 8 CPUs and 2 clusters, so no larger CPU mask is needed.
+- All 8 cores report timer interrupts and IPIs 11.7 s after the kernel starts. PSCI starts them at 0.35 s.
+- During a sleep 7 cores are off \(PSCI CPU\_OFF\). All 8 run again after it.
+
+### 完成条件 {#cpu-completion}
+
+- All 8 cores are online with working timers and IPIs, also after a sleep.
+
+### 当前范围 {#cpu-limits}
+
+- CPU frequency is the one the firmware selects. The port does not change it.
+
+### 下一步 {#cpu-next_action}
+
+- Read the CPU performance domains and record which frequency each cluster runs at under load.
+
+### 证据 {#cpu-evidence}
+
+- `device`: [up=0xff timer=0xff ipi=0xff; no core failure after two sleeps.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-39.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `fce2243ec9361acbb9e87b2ba94b2683f38e849d`.
+- `device`: [up=0xff timer=0xff ipi=0xff; no core failure after a sleep.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+## 内存与 DMA {#memory}
+
+`device-verified`
+
+### 硬件与依赖 {#memory-inputs}
+
+- 14 GiB of DRAM at 0x880000000 to 0xbffffffff.
+- Fragmented low DRAM between 0x815a0000 and 0xfacfffff.
+- Linux device trees hamoa.dtsi, purwa.dtsi and x1-asus-zenbook-a14.dtsi.
+
+### 配置 {#memory-configuration}
+
+- board.toml \[payload.adt\]: owned\_memory\_size 0x380000000, owned\_memory\_excluded\_ranges 512, owned\_memory\_outside\_ranges 64.
+- patches/xnu/a14-aperture-below-kernel.patch, a14-installed-memory.patch, a14-gpu-carveout.patch and a14-wifi-memory.patch.
+
+### 操作步骤 {#memory-procedure}
+
+- Run the memory test of docs/linux-build.md in QEMU with 18 GB. Expected: "Yoga pool test: pages=786432 bad=0".
+- Write the drive with tools/make-usb.ps1 and start from it as in docs/first-boot.md. Expected: the desktop.
+- Decode kernel-boot-log.bin with tools/read-yoga-boot-log.py and search for "memory outside the span". Expected: 0 refused.
+
+### 开发经验 {#memory-findings}
+
+- The kernel owns the 14 GiB bank directly. The physical aperture is placed below the kernel image to make room for it. The bootstrap tables map the first 6 GiB only.
+- Free low memory is adopted page by page: 323328 pages, 0 refused. The kernel can therefore not allocate a large contiguous block there. 64 MiB at 0x91800000 are reserved before the VM starts, because the Wi-Fi chip needs contiguous memory below 4 GiB.
+- hw.memsize is rounded up to 16 GB, the installed size.
+- A 4 KiB process has 512 GiB of address space. XNU reserves 64 to 448 GiB of it for the Apple GPU, so the WebKit web page process finds no 64 GiB block aligned to 64 GiB and stops. a14-gpu-carveout.patch releases the range. The Adreno driver does not use it.
+
+### 完成条件 {#memory-completion}
+
+- XNU owns the high bank and adopts the free memory outside it.
+- Free memory stays stable during use.
+
+### 当前范围 {#memory-limits}
+
+- The size and the ranges are those of the 16 GB model.
+
+### 下一步 {#memory-next_action}
+
+- Record the Yoga memory lines of a run of several hours.
+
+### 证据 {#memory-evidence}
+
+- `device`: [306960 pages adopted, 0 refused, 64 MiB reserved for Wi-Fi and 64 MiB for HDMI.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-39.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `fce2243ec9361acbb9e87b2ba94b2683f38e849d`.
+- `device`: [323328 pages adopted, 0 refused, 64 MiB reserved for Wi-Fi. 5551 MB free after 20 minutes.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+## 存储与根卷 {#storage}
+
+`device-verified`
+
+组件: `ShengUfs`, `RamBlock`, `VerifiedRoot`, `VirtioMmioBlock`.
+
+### 硬件与依赖 {#storage-inputs}
+
+- USB-C controllers at 0x0a600000 \(port 0, nearest the hinge\) and 0x0a800000 \(port 1\).
+- A USB drive of at least 32 GB.
+- Mac-made seeds: an empty ISC container and an empty Data volume \(tools/mac-seeds\).
+
+### 配置 {#storage-configuration}
+
+- Boot argument a14-usb-port=0 or 1 selects the controller. make-usb.ps1 -UsbPort sets it.
+- mac-data.bin on the drive holds the saved blocks of the Data volume.
+- a14-usb-tune=0 disables the transfer tuning. a14-ephemeral=1 reports the storage as ephemeral.
+
+### 操作步骤 {#storage-procedure}
+
+- Build the host tests and run them: g++ -std=c++20 -pthread -O1 -I package/yoga-usb tests/yoga-data-store.cpp -o /tmp/store &amp;&amp; /tmp/store. Expected: "Data store power loss PASS".
+- In an administrator PowerShell run .\\make-usb.ps1 -DiskNumber N. Expected: the script ends with the first 12 digits of the manifest hash.
+- Decode kernel-boot-log.bin with tools/read-yoga-boot-log.py and search for "Yoga Data". Expected: failed 0, read errors 0.
+- Run check-mac-data.ps1 in Windows to check the saved volume. It only reads the drive.
+
+### 开发经验 {#storage-findings}
+
+- The signed System, SystemOS and App volumes are read from a raw image on the exFAT partition. Their signatures and the root hash are checked.
+- The Data volume is a seed image plus the changed pages. YogaDataStore.h writes changed pages to free blocks of mac-data.bin and activates them with a new superblock. After a power loss the previous complete state is used.
+- A page that was written while a save was in progress could keep its old block. Two pages then owned one block. The map is now marked again for the next save, and damaged files are repaired at the start.
+- Saves start at 16 MiB of changed pages and writers wait at 32 MiB. With larger limits one save took 11 s, and Control Center stopped responding while the audio server waited for it.
+- Dropping the controller's receive threshold \(GRXTHRCFG\) raises 64 KiB reads from 93 to 184 MB/s. package/yoga-usb/A14UsbTune.h measures each setting at the start and keeps those that help.
+- With hw.ephemeral\_storage=1 usermanagerd aborts at every request and the login takes 20 s longer. a14-kept-data.patch reports 0 when mac-data.bin is present.
+- The Yoga Slim 7x starts from the controller at 0x0a000000. On the A14 that controller feeds the HDMI bridge.
+
+### 完成条件 {#storage-completion}
+
+- The signed volumes mount from USB.
+- Files and settings are present after a restart.
+
+### 当前范围 {#storage-limits}
+
+- The internal NVMe is not used.
+- The USB-A port cannot hold the boot drive.
+- Free space for macOS is the free space of the USB drive, at most 64 GB.
+
+### 下一步 {#storage-next_action}
+
+- Measure the save time on a USB SSD.
+
+### 证据 {#storage-evidence}
+
+- `device`: [2194 saves in 8.5 minutes, 0 failed, 24 ms on average, 2.7 s at most.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-39.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `fce2243ec9361acbb9e87b2ba94b2683f38e849d`.
+- `device`: [Volumes mounted from USB. 3496 saves, 0 failed, 43 ms on average, 2.8 s at most.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+## 显示 {#display}
+
+`device-verified`
+
+组件: `GopFramebuffer`.
+
+### 硬件与依赖 {#display-inputs}
+
+- UEFI GOP framebuffer, 1920x1200.
+- Panel Samsung ATNA40CT06, 14.0 inch, on DisplayPort controller 3 \(0x0aea0200\).
+- Linux device trees hamoa.dtsi, purwa.dtsi and x1-asus-zenbook-a14.dtsi.
+
+### 配置 {#display-configuration}
+
+- GopFramebuffer, built by scripts/build-yoga-display.py.
+- board.toml \[adt.product.u32\]: partially-occluded-display, has-round-cornered-mac-display and artwork-device-subtype are 0.
+- a14-backlight=1 enables brightness, 2 only reads the panel, 0 disables it.
+
+### 操作步骤 {#display-procedure}
+
+- Run the display test of docs/linux-build.md in QEMU. Expected: "Yoga swap test: pictures PASS".
+- Run python3 tests/yoga-picture.py SCREEN.ppm on the QEMU screenshot. Expected: 0 wrong pixels.
+- Write the drive with tools/make-usb.ps1 and start from it as in docs/first-boot.md. Expected: the desktop.
+- Decode kernel-boot-log.bin with tools/read-yoga-boot-log.py and search for "Yoga FB rate".
+
+### 开发经验 {#display-findings}
+
+- The built-in panel and the HDMI screen are two separate displays for WindowServer. YogaDisplay.cpp starts the HDMI driver after the panel \(see the hdmi area\).
+- Scanout uses the framebuffer that UEFI set up. YogaPresenter.h copies each WindowServer picture to it with four threads after the GPU has finished. A copy takes 3 ms.
+- Copies start in step with the panel refresh, so moving windows show no tearing.
+- WindowServer renders in Metal format 550. The Metal bundle stores it as BGRA8, because BGR10A2 has 2 bits of alpha and shows steps in shadows.
+- A scaled display mode makes WindowServer render at another size and expects the hardware to scale. A14Scale.h scales in the copy threads with bilinear filtering.
+- The OS profile describes a MacBook Pro with a camera housing. All three product values above must be 0 to remove the housing and the area reserved for it.
+- The account addon has a display override for vendor 610, product 756e6b6e, which offers 1280x798, 1440x898 and 1600x998 points at two pixels per point.
+- Brightness is set in the panel's DPCD registers over the AUX channel. A14Backlight.cpp publishes an AppleARMBacklight. The nits values are the panel specification.
+
+### 完成条件 {#display-completion}
+
+- Kernel text and the desktop show with the right colors.
+- Brightness changes with the slider and the keys.
+- All text sizes fill the panel.
+
+### 当前范围 {#display-limits}
+
+- The panel runs at the refresh rate and resolution of UEFI.
+- Each picture is copied. Direct scanout is not implemented.
+
+### 下一步 {#display-next_action}
+
+- Program the display controller so that it reads WindowServer's surface directly.
+
+### 证据 {#display-evidence}
+
+- `device`: [Desktop on the panel, brightness level set without a fault, up to 55 pictures per second.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+## 输入 {#input}
+
+`device-verified`
+
+### 硬件与依赖 {#input-inputs}
+
+- Keyboard: HID over I2C on i2c8, address 0x15, GPIO 67.
+- Touchpad: PixArt 093A:3011, HID over I2C on i2c0, address 0x15, GPIO 3.
+- Lid switch: GPIO 92.
+
+### 配置 {#input-configuration}
+
+- a14-input=1 enables the driver, 2 runs the simulated devices for QEMU, 0 disables it.
+- Both buses run at 400 kHz in FIFO mode. A report is read while the interrupt pin is low.
+
+### 操作步骤 {#input-procedure}
+
+- g++ -std=c++20 -I package/yoga-usb tests/a14-input.cpp -o /tmp/a14-input &amp;&amp; /tmp/a14-input. Expected: "A14 touchpad PASS".
+- Run the input test of docs/linux-build.md in QEMU. Expected: "A14 input test: clicks PASS".
+- Write the drive with tools/make-usb.ps1 and start from it as in docs/first-boot.md. Expected: the desktop.
+- If the pointer does not follow, press Ctrl+Alt+T. The touchpad then works as a mouse.
+
+### 开发经验 {#input-findings}
+
+- The touchpad reports five contacts, 3912 by 2383 units over 124 by 76 mm. Feature report 3 selects the touchpad mode.
+- macOS 27.3 has no kernel personality for generic keyboards and mice, because DriverKit serves them. The driver adds a personality that matches IOHIDEventDriver to its two devices.
+- The touchpad is published as a Magic Trackpad 2 \(05AC:0281\) with a button. AppleMultitouchTrackpadHIDEventDriver takes it. Its settings are read at run time from the ones Apple has for an external trackpad.
+- With HSTouchHIDService set, that driver posts pointer events only from reports with ID 2, while the frames have ID 0x31. A mouse device next to the trackpad therefore sends the button and the motion while it is pressed.
+- A press must not look like a tap. The touch continues through the press and lasts at least 0.5 s.
+- The driver changes to mouse mode when macOS does not request trackpad frames, or when the pointer does not follow three strokes.
+- The top row sends report 0x5a on usage page 0xff31. A14TopRow.h translates it to volume and brightness keys.
+- Key reports are never logged.
+
+### 完成条件 {#input-completion}
+
+- The keyboard, the top row, the pointer, clicks, dragging and two-finger scrolling work.
+
+### 当前范围 {#input-limits}
+
+- Gestures with three and four fingers are not tested.
+- Other touchpad models of this laptop \(Linux names an ELAN one\) are not supported.
+
+### 下一步 {#input-next_action}
+
+- Test three-finger and four-finger gestures and record the result.
+
+### 证据 {#input-evidence}
+
+- `device`: [Touchpad runs as a trackpad with 0 refused frames, 115 strokes followed and 24 presses.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+## GPU {#gpu}
+
+`device-verified`
+
+组件: `Adreno740`, `AdrenoMetal`, `ArmSmmu4K`, `AdrenoPM4`, `AdrenoFirmware`, `Sm8550Platform`.
+
+### 硬件与依赖 {#gpu-inputs}
+
+- Adreno X1-45, chip ID 0x43030c00, GMEM 1.5 MiB.
+- gen71500\_gmu.bin and gen71500\_sqe.fw from linux-firmware, ZAP shader qcdxkmsucpurwa.mbn from the laptop's Windows \(proprietary-files.txt\).
+- Linux a6xx\_catalog.c, a6xx\_gmu.c, gpucc-x1p42100.c and purwa.dtsi. Mesa for the shader compiler.
+
+### 配置 {#gpu-configuration}
+
+- board.toml \[adt.chosen.yoga-gpu.u32\] has the register ranges, interrupts and stream IDs.
+- yoga-gpu-live=1, gpu-metal=1 and gpu-addon=1 start the GPU and publish it. a14-gpu-mhz=N limits the clock.
+- NativeMetal is the Metal driver, built by tools/build-gpu-addon.py. The AdrenoMetal component supplies the kernel interface.
+
+### 操作步骤 {#gpu-procedure}
+
+- Build the Metal bundle as in docs/linux-build.md\#the-metal-bundle-gpu-addon.
+- Write the drive with tools/make-usb.ps1 and start from it as in docs/first-boot.md. Expected: the desktop.
+- Decode kernel-boot-log.bin with tools/read-yoga-boot-log.py and search for "A14 GPU check". Expected: wrong=0 for each format.
+- Decode kernel-boot-log.bin with tools/read-yoga-boot-log.py and search for "A14 GPU clock". Expected: failed=0.
+- Read https://unixnu.com/porting/gpu and https://github.com/UniXNU/LLM-Docs before changing GPU code.
+
+### 开发经验 {#gpu-findings}
+
+- X1-45 uses the A7xx gen 2 tables of X1-85 \(a740\_hwcg, a730\_protect\). It differs in firmware, gmu\_chipid 0x70f0000, gmu\_cgc\_mode 0x20222 and GMEM size.
+- gpucc-x1p42100.c has no clock at 0x7000 and keeps 0x93a4 and 0x900c always on. The start sequence enables those two first.
+- Bandwidth votes must include the BCM port width from the command DB and vote average and peak, as Linux does in a6xx\_gmu\_rpmh\_bw\_votes\_init. With the votes of the base port the GPU was busy in every sample at 20 jobs per second. With the right ones it was busy 14 percent of the time.
+- The clock limit is read from the speed bin at 0x221c8119, bits 7 to 15. The driver changes between 550, 825 and 1107 MHz by load and temperature. Adaptive clock distribution is off.
+- The GPU temperature sensor is on tsens2. tsens3 is off on this chip.
+- Safari's GPU process may map GPU drivers from /System/Library/Extensions only. a14-safari-gpu.patch lets it and replayd map the bundle in /Library/GPUBundles.
+- Depth and stencil textures with mip levels are one TILE6\_3 surface per level. The Weather app needs them.
+- For OpenGL the viewport must map depths once. The base bundle did it twice, and Chess then read a wrong depth for each click.
+
+### 完成条件 {#gpu-completion}
+
+- GMU, SMMU, ZAP and SQE start without a fault.
+- WindowServer, Safari and Metal applications render on the GPU.
+
+### 当前范围 {#gpu-limits}
+
+- UBWC compression is off, although tools/gpu-check passes with it.
+- tools/gpu-check stops in Apple's shader compiler before it reaches the depth levels, so these are not checked pixel by pixel.
+- Heaps refuse depth textures with mip levels.
+- Hardware video decoding is not implemented.
+
+### 下一步 {#gpu-next_action}
+
+- Enable UBWC and compare the pictures per second and tools/gpu-check with the current result.
+
+### 证据 {#gpu-evidence}
+
+- `device`: [WindowServer renders on the GPU at 550, 825 and 1107 MHz with 0 failed clock changes. gpu-check finds 0 wrong pixels in 4 formats and Core Image.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+## 网络 {#network}
+
+`device-verified`
+
+### 硬件与依赖 {#network-inputs}
+
+- WCN6855 hw2.1 \(17cb:1103\) on PCIe4.
+- amss.bin, m3.bin, board-2.bin and regdb.bin of ath11k/WCN6855/hw2.0 from linux-firmware \(proprietary-files.txt\).
+- ath11k of Linux 7.0.14 on UniXNU/Ath12kWifi.
+
+### 配置 {#network-configuration}
+
+- wifi=0 disables the driver, 1 only reads the hardware state, 3 runs the QEMU self-test. log-wifi=1 logs the start of the chip.
+- The addon installs the firmware, wpa\_supplicant and unixnu-absentd.
+
+### 操作步骤 {#network-procedure}
+
+- Build the module and the addon as in docs/linux-build.md\#wi-fi.
+- Start QEMU with wifi=3. Expected: "A14 wifi: self-test" and a running system.
+- Write the drive with tools/make-usb.ps1 and start from it as in docs/first-boot.md. Expected: the desktop.
+- Choose a network in the menu bar. Expected: an address within a few seconds.
+- Decode kernel-boot-log.bin with tools/read-yoga-boot-log.py and search for "A14 wifi".
+
+### 开发经验 {#network-findings}
+
+- board-2.bin has the calibration of this laptop under the variant UX3407Q. Linux reads the variant from the device tree. This driver sets it itself.
+- The chip needs 64 MiB of contiguous memory below 4 GiB \(see the memory area\).
+- Pin 214 switches the 3.3 V supply. The bit that keeps the pin from the sensor processor must stay set, or the PCIe link stays down.
+- Firmware 3.6510.45 did not reach mission mode when interrupts were set up after the start. Firmware 3.6510.41 with interrupts set up before the start does. Which change is required was not tested separately.
+- en0 and the chip must use one MAC address. With two, the router does not answer DHCP.
+- A scan inside a join blocked the only worker thread of ath11k for up to 20 s. The driver now repeats the request later.
+- The kernel does not start wifip2pd \(deny-exec\). airportd waits for it, so unixnu-absentd answers in its place and refuses each client.
+
+### 完成条件 {#network-completion}
+
+- Wi-Fi scans, joins a network and gets an address.
+- Safari and the App Store load data.
+
+### 当前范围 {#network-limits}
+
+- Speed, range and roaming are not measured.
+- Bluetooth is not implemented.
+
+### 下一步 {#network-next_action}
+
+- Measure the throughput with iperf3 at a fixed distance.
+
+### 证据 {#network-evidence}
+
+- `device`: [Wi-Fi associates and transfers packets with the HDMI screen connected.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-39.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `fce2243ec9361acbb9e87b2ba94b2683f38e849d`.
+- `device`: [PCIe link gen 3 x1, firmware in mission mode, 18 networks found, association and packet transfer.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+## cellular {#cellular}
+
+`not-applicable`
+
+### 硬件与依赖 {#cellular-inputs}
+
+- Linux device trees hamoa.dtsi, purwa.dtsi and x1-asus-zenbook-a14.dtsi.
+
+### 配置 {#cellular-configuration}
+
+- None.
+
+### 操作步骤 {#cellular-procedure}
+
+- None.
+
+### 开发经验 {#cellular-findings}
+
+- The board device tree has no modem.
+
+### 完成条件 {#cellular-completion}
+
+- Not applicable.
+
+### 当前范围 {#cellular-limits}
+
+- The UX3407QA has no modem.
+
+### 下一步 {#cellular-next_action}
+
+- None.
+
+### 证据 {#cellular-evidence}
+
+- `source`: [The board device tree has no modem node.](https://github.com/torvalds/linux/blob/v7.0/arch/arm64/boot/dts/qcom/x1-asus-zenbook-a14.dtsi)
+
+## 音频 {#audio}
+
+`device-verified`
+
+### 硬件与依赖 {#audio-inputs}
+
+- Audio processor firmware qcadsp8380.mbn and adsp\_dtbs.elf from the laptop's Windows \(proprietary-files.txt\).
+- Two speaker amplifiers on SoundWire swr0.
+- WCD9385 headphone codec on swr1 and swr2, reset by GPIO 191.
+- Two digital microphones on LPASS pins 6 and 7.
+
+### 配置 {#audio-configuration}
+
+- a14-audio=1 enables sound, 0 disables it.
+- tools/silent-output is the AudioServerPlugIn. It passes samples to A14SoundService.cpp.
+
+### 操作步骤 {#audio-procedure}
+
+- Build the plug-in as in docs/linux-build.md\#sound-output.
+- for t in speakers headphones sound-player sound-recorder; do g++ -std=c++20 -pthread -I package/yoga-usb -I tests tests/a14-$t.cpp -o /tmp/$t &amp;&amp; /tmp/$t; done. Expected: PASS for each.
+- Write the drive with tools/make-usb.ps1 and start from it as in docs/first-boot.md. Expected: the desktop.
+- Decode kernel-boot-log.bin with tools/read-yoga-boot-log.py and search for "A14 audio".
+
+### 开发经验 {#audio-findings}
+
+- The firmware that UEFI leaves running is a small image. The driver stops it, loads the full one and connects over GLINK. The connection is ready 1.6 s after the kernel starts.
+- Without a sound output Safari plays no video, because CMAudioDeviceClockCreate fails with -101.
+- The plug-in amplifies by up to 9 dB for the speakers and limits the peaks to the level that Linux allows.
+- The driver switches between speakers and headphones when the jack reports a change.
+- The microphones recorded digital silence in a14-usb-38. The device tree feeds them from MIC BIAS1 of the headphone codec, which that image left off. With MIC BIAS1 on, a14-usb-39 records.
+
+### 完成条件 {#audio-completion}
+
+- Speakers and headphones play, also after a sleep.
+- Built-in and headset microphones record.
+
+### 当前范围 {#audio-limits}
+
+- The headset microphone is detected. Its recording is not tested.
+- Sound over HDMI and Bluetooth is not implemented.
+
+### 下一步 {#audio-next_action}
+
+- Record with a headset microphone and compare it with the built-in ones.
+
+### 证据 {#audio-evidence}
+
+- `device`: [The built-in microphones record, loudest 7209 of 32768 without a gap. Headphones and speakers play, also after two sleeps.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-39.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `fce2243ec9361acbb9e87b2ba94b2683f38e849d`.
+- `device`: [Speakers and headphones play with at most 3 gaps and 0 dropped pieces per run. The jack is detected. The microphone test records silence.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+## usb-ports {#usb-ports}
+
+`implemented`
+
+### 硬件与依赖 {#usb-ports-inputs}
+
+- USB-A: controller 0x0a400000 with two USB 2 and two USB 3 ports.
+- Second USB-C port: controller 0x0a800000.
+- Linux dwc3-qcom.c, phy-snps-eusb2.c, phy-qcom-qmp-usb.c and gcc-x1e80100.c.
+- package/a14-ports/usb-xhci-26C5035r.json from UniXNU-sheng, the class layout of Apple's driver.
+
+### 配置 {#usb-ports-configuration}
+
+- a14-ports=0 disables both ports, 2 runs the QEMU test. They start about 20 s after the boot drive.
+
+### 操作步骤 {#usb-ports-procedure}
+
+- g++ -std=c++20 -I package/a14-ports tests/a14-ports.cpp -o /tmp/a14-ports &amp;&amp; /tmp/a14-ports. Expected: "a14-ports: PASS".
+- Run the ports test of docs/linux-build.md in QEMU. Expected: "emulator devices=3".
+- Write the drive with tools/make-usb.ps1 and start from it as in docs/first-boot.md. Expected: the desktop.
+- Connect a device, then decode kernel-boot-log.bin with tools/read-yoga-boot-log.py and search for "A14 ports". Search for "createDevice" as well.
+
+### 开发经验 {#usb-ports-findings}
+
+- AppleUSB20XHCI runs on both controllers. It expects three interrupts and the device tree has one, so a timer serves the other two.
+- This compiler returns one code address for every class when the address of a virtual function is taken. XNU's comparisons for an overridden function therefore never detect one. IOServicePM then does not call the driver at a power change, and Apple's driver creates no ports. a14-power-interest.patch corrects this place. The same comparison for systemWillShutdown in IOPMrootDomain is not corrected.
+- On the laptop both controllers start \(status 0x18\). In a14-usb-38 and a14-usb-39 a wired and a wireless mouse in USB-A were detected and reset, but every Address Device command ended with a transaction error \(completion code 4\), so neither worked.
+- The cause found for that: the divider of the USB 2 PHY was set for a reference of 19.2 MHz. RPMH\_CXO\_CLK of the X1 is 38.4 MHz \(clk-rpmh.c, hamoa.dtsi\). A connection and its speed are seen without the PHY's PLL, packets are not. With the corrected divider, which equals the firmware's values 4b, c8 and 0, Address Device succeeds \(a14-usb-40\).
+- After that, reading the device descriptor fails: it is invalid on USB-A and times out after 5 s on the second USB-C port. The cause is not established.
+- A byte in the header of a14-adsp.bin counts starts that did not complete with the ports on. After two such starts the ports stay off.
+
+### 完成条件 {#usb-ports-completion}
+
+- A storage device, a mouse and a keyboard work in both ports.
+
+### 当前范围 {#usb-ports-limits}
+
+- No device has worked in either port yet.
+- The second USB-C port has USB 2 only.
+- Hubs are not tested.
+
+### 下一步 {#usb-ports-next_action}
+
+- Find out why data after Address Device is lost: log the transfer events and the buffer contents of the first GET\_DESCRIPTOR on both controllers.
+
+### 证据 {#usb-ports-evidence}
+
+- `device`: [Address Device completes with code 1 on USB-A. Reading the device descriptor fails on USB-A and on the second USB-C port.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-40.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `624fcd2cfdcfbbbc92c731685cd3846d38eb80fb`.
+- `device`: [A mouse in USB-A is detected and reset, but Address Device ends with completion code 4.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-39.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `fce2243ec9361acbb9e87b2ba94b2683f38e849d`.
+- `source`: [Controllers, PHYs, repeaters and supplies of both ports.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/package/a14-ports/A14Ports.cpp)
+- `device`: [Both controllers start and Apple's driver attaches. Address assignment of a USB-A device fails with 0xe00002bc.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+## hdmi {#hdmi}
+
+`device-verified`
+
+### 硬件与依赖 {#hdmi-inputs}
+
+- DisplayPort controller 2 \(0x0ae9a000\), PHY 0x00fdf000 and a PS185 converter. GPIO 126 reports a connected cable.
+- Linux phy-qcom-qmp-combo.c, dispcc-x1e80100.c, gcc-x1e80100.c, dpu\_9\_2\_x1e80100.h and drivers/gpu/drm/msm/dp.
+- package/a14-hdmi/ShengDpCore.h from UniXNU-sheng, unchanged.
+
+### 配置 {#hdmi-configuration}
+
+- a14-hdmi=0 disables the port, 2 runs the QEMU test.
+
+### 操作步骤 {#hdmi-procedure}
+
+- g++ -std=c++20 -I package/a14-hdmi tests/a14-hdmi.cpp -o /tmp/a14-hdmi &amp;&amp; /tmp/a14-hdmi. Expected: "a14-hdmi: PASS".
+- Run the HDMI test of docs/linux-build.md in QEMU. Expected: "A14 HDMI test: PASS".
+- Write the drive with tools/make-usb.ps1 and start from it as in docs/first-boot.md. Expected: the desktop.
+- Connect a screen, then decode the log and search for "A14 HDMI".
+
+### 开发经验 {#hdmi-findings}
+
+- The display controller reads physical addresses below 4 GiB, because its SMMU bank is off. WindowServer's pictures are copied into two buffers there. The VM has no contiguous low memory after the start, so patches/xnu/a14-hdmi-memory.patch keeps 64 MB back.
+- WindowServer offers other sizes only for a screen whose IOMFBScalingLimits allow scaling. The copy scales the picture.
+- A byte in the header of a14-adsp.bin counts starts that did not complete with HDMI on. After two such starts the next one leaves the port off.
+
+### 完成条件 {#hdmi-completion}
+
+- A screen shows the desktop, can be disconnected and connected again, and changes its resolution in Settings.
+
+### 当前范围 {#hdmi-limits}
+
+- Tested with one screen, 2560x1440 at 60 Hz. Settings offers smaller sizes since a14-usb-40. These have not been tested.
+- The pixel clock is limited to 300 MHz: 1920x1080 at 120 Hz, 2560x1440 at 60 Hz or 3840x2160 at 30 Hz.
+- No sound and no HDR.
+
+### 下一步 {#hdmi-next_action}
+
+- Change the size of a connected screen in Settings and record the "A14 HDMI" and "Display:Mode" lines.
+
+### 证据 {#hdmi-evidence}
+
+- `device`: [2560x1440 at 60 Hz with 7917 pictures, 0 underruns and 0 lost links. Settings offers other sizes.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-40.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `624fcd2cfdcfbbbc92c731685cd3846d38eb80fb`.
+- `device`: [A 2560x1440 screen at 60 Hz shows a second desktop: 13534 pictures, 0 underruns, 0 lost links, also after two sleeps.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-39.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `fce2243ec9361acbb9e87b2ba94b2683f38e849d`.
+- `source`: [Display controller, PHY, link and the second display for WindowServer.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/package/a14-hdmi/A14Hdmi.cpp)
+
+## internal-drive {#internal-drive}
+
+`implemented`
+
+### 硬件与依赖 {#internal-drive-inputs}
+
+- Linux 7.0 pcie-qcom.c, pcie-designware\*.c, phy-qcom-qmp-pcie.c, gcc-x1e80100.c, tcsrcc-x1e80100.c, hamoa.dtsi, purwa.dtsi, x1-asus-zenbook-a14.dtsi and drivers/nvme/host/pci.c.
+- NVM Express base specification 1.4.
+- Apple's DiskArbitration sources, for what macOS does with a disk it cannot read.
+
+### 配置 {#internal-drive-configuration}
+
+- The driver starts 45 s after the display. a14-nvme=0 disables it, 2 runs the QEMU test.
+
+### 操作步骤 {#internal-drive-procedure}
+
+- Build as in docs/linux-build.md, run the internal drive test there, then boot from external USB, wait two minutes and read the lines with A14 NVMe in kernel-boot-log.bin.
+
+### 开发经验 {#internal-drive-findings}
+
+- The driver cannot write: the read is the only command its data queue takes, the admin queue takes Identify and the two that make the data queues, and one function in NvmeReadOnly.h checks every command. macOS sees write-protected media.
+- The drive is on PCIe6a, four lanes. Linux keeps the PHY settings of the firmware for this chip, and this driver does the same. Without them it stops with link step=3.
+- The disk carries autodiskmount=false. DiskArbitration then mounts nothing by itself and never offers to initialise the disk.
+- A byte \(26\) in the header of a14-adsp.bin counts starts that did not complete with this driver on. After two such starts the next one skips the driver.
+
+### 完成条件 {#internal-drive-completion}
+
+- The drive and its partitions show in Disk Utility on the A14, a long read gives the same data as Windows, and Windows starts as before.
+
+### 当前范围 {#internal-drive-limits}
+
+- The laptop has read the drive, but the disk has not been seen in Disk Utility yet. Reading of files is not tested.
+- This kernel collection has no NTFS driver, so Windows' files may not open even when the disk shows. BitLocker volumes cannot be opened.
+- 2.5 or 8 GT/s and no power saving on the link.
+
+### 下一步 {#internal-drive-next_action}
+
+- Open Disk Utility, choose View &gt; Show All Devices and record which partitions it lists.
+
+### 证据 {#internal-drive-evidence}
+
+- `device`: [The link runs at speed 3 with 4 lanes, the controller starts, and macOS gets a disk of 512 GB. 28 reads, 0 failures.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-40.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `624fcd2cfdcfbbbc92c731685cd3846d38eb80fb`.
+- `source`: [PCIe link, controller start and a write-protected disk for macOS.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/package/a14-nvme/A14Nvme.cpp)
+
+## 电源 {#power}
+
+`device-verified`
+
+### 硬件与依赖 {#power-inputs}
+
+- PSCI CPU\_OFF, SYSTEM\_OFF and SYSTEM\_RESET of the firmware.
+- GPIO 92 \(lid\), 67 \(keyboard\) and 3 \(touchpad\).
+- Temperature sensors TM0 and TM1 for the CPU, tsens2 for the GPU.
+
+### 配置 {#power-configuration}
+
+- IOKit power management is on. active-event-sources=0 disables it and sleep with it.
+- The addon sets the display to 10 minutes and the system to 1 minute more, once.
+
+### 操作步骤 {#power-procedure}
+
+- g++ -std=c++20 tests/a14-sleep.cpp -o /tmp/a14-sleep &amp;&amp; /tmp/a14-sleep. Expected: "a14-sleep: PASS".
+- Run the sleep test of docs/linux-build.md in QEMU. Expected: "unarmed=0 core failures=0".
+- Write the drive with tools/make-usb.ps1 and start from it as in docs/first-boot.md. Expected: the desktop.
+- Choose Sleep in the Apple menu, press a key, then decode kernel-boot-log.bin with tools/read-yoga-boot-log.py and search for "A14 sleep".
+
+### 开发经验 {#power-findings}
+
+- In sleep 7 cores are off and core 0 waits in WFI. It reads the lid, keyboard and touchpad pins ten times per second. All devices keep their power, so the USB drive stays connected. Changed data is saved before.
+- WindowServer turns the display off with an empty picture. The driver fills the framebuffer with black, which is dark on an OLED panel.
+- XNU does not finish the power notifications at shutdown in this port. a14-power-down.patch calls PSCI SYSTEM\_OFF or SYSTEM\_RESET after the file systems are unmounted.
+- The touch that selects Sleep in the menu can wake the laptop again. a14-usb-38 did so after 2.9 s. A touch now counts only after the touchpad was quiet for one second.
+
+### 完成条件 {#power-completion}
+
+- Sleep from the menu, by the lid and by the idle timer, and wake by the lid, a key and a touch.
+- Shut Down turns the laptop off.
+
+### 当前范围 {#power-limits}
+
+- Sleep by the idle timer is not confirmed on the laptop.
+- Wi-Fi, GPU and USB stay powered in sleep, so the battery drains faster than in Windows.
+- The power button does not wake the laptop.
+- Battery level and charging state are not implemented.
+
+### 下一步 {#power-next_action}
+
+- Leave the laptop unused for 12 minutes and check the log for "asked to sleep".
+
+### 证据 {#power-evidence}
+
+- `device`: [Two sleeps from the menu, 9.8 s and 31.9 s, each ended by a key with 0 core failures.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-39.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `fce2243ec9361acbb9e87b2ba94b2683f38e849d`.
+- `device`: [One sleep from the menu, wake by the touchpad with 0 core failures, Shut Down turns the laptop off.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+- `source`: [Sleep and wake by the lid worked in the development build 7242301.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/results.md)
+
+## 诊断 {#diagnostics}
+
+`device-verified`
+
+### 硬件与依赖 {#diagnostics-inputs}
+
+- kernel-boot-log.bin, a preallocated file of about 4 MiB on the USB drive.
+- Python 3 in Windows for the decoder.
+
+### 配置 {#diagnostics-configuration}
+
+- vc-text=1 shows kernel text on the panel. exec-log=1 logs started processes.
+- yoga-usb-cdc=1 with yoga-early-usb-debug=1 enables a console over the USB-C port nearest the user. It requires a14-usb-port=0, so that the console and the boot drive use different controllers.
+
+### 操作步骤 {#diagnostics-procedure}
+
+- Run python tools\\read-yoga-boot-log.py E:\\UniXNU\\macos-27.3-26C5035r\\kernel-boot-log.bin &gt; boot.txt. Expected: the log up to the last save.
+- When no log is committed, photograph the panel. The kernel then stopped before USB storage started.
+- Read https://unixnu.com/porting/log-capture for the common methods.
+
+### 开发经验 {#diagnostics-findings}
+
+- Drawing one line of text on the panel takes about 10 ms, so the text console is off by default.
+- The log continued only until the first picture turned the text console off. a14-log-without-console.patch removes that dependency.
+- The file date in Windows does not change when the kernel writes the log. Check the boot-args line to identify the image.
+
+### 完成条件 {#diagnostics-completion}
+
+- A completed run and a panic both leave a readable log on the drive.
+
+### 当前范围 {#diagnostics-limits}
+
+- There is no log before USB storage starts.
+- A full log can contain network names and addresses. Do not publish it.
+
+### 下一步 {#diagnostics-next_action}
+
+- Record the last console lines of a start that fails before USB storage, in a photo with vc-text=1.
+
+### 证据 {#diagnostics-evidence}
+
+- `device`: [The decoded log covers the run from the first kernel line to power off.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-40.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `624fcd2cfdcfbbbc92c731685cd3846d38eb80fb`.
+- `device`: [The decoded log covers the run from the first kernel line to power off.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-39.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `fce2243ec9361acbb9e87b2ba94b2683f38e849d`.
+- `device`: [The decoded log covers the run from the first kernel line to power off.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+## 镜像组装 {#packaging}
+
+`device-verified`
+
+组件: `XnuPrelink`.
+
+### 硬件与依赖 {#packaging-inputs}
+
+- macOS 27.3 \(26C5035r\), downloaded from Apple by tools/usb-root.
+- Mac-made seeds \(tools/pack-mac-seeds.py\).
+- UniXNU.efi, DarwinBoot.efi and the prelinked kernel.
+
+### 配置 {#packaging-configuration}
+
+- board.toml \[payload\], \[payload.adt\] and \[payload.runtime\].
+- tools/pack-stage1-esp.py writes the EFI partition contents and manifest.json with a SHA-256 for each file. This board has no boot.img, because UEFI starts the loader from a file.
+- scripts/package.sh is used with --check only.
+
+### 操作步骤 {#packaging-procedure}
+
+- From the UniXNU checkout, build and pack as in docs/linux-build.md \(Linux\) or run tools/build-on-mac.sh esp \(Mac\).
+- Start the result in QEMU. Expected: stage 10 and "Yoga USB root extent missing".
+- Run .\\make-usb.ps1 -DiskNumber N -Update. Expected: the first 12 digits of the manifest hash.
+
+### 开发经验 {#packaging-findings}
+
+- make-usb.ps1 refuses a disk that is not USB, or that Windows starts from. It reads the written files back and compares their hashes.
+- Kernel \_\_TEXT must fit a gap of 0x1db750 bytes between Apple's kernel extensions. Constant tables and strings are placed in \_\_DATA\_CONST when the prelinker reports "No room".
+- Two faults of Linux builds are invisible to hash checks: the CPU subtype of the kernel entry, and C++ member function pointers that iig signs wrongly. Starting each image in QEMU detects both.
+
+### 完成条件 {#packaging-completion}
+
+- The written files match the manifest.
+- The image starts on the laptop.
+
+### 当前范围 {#packaging-limits}
+
+- Built images contain Apple's kernel extensions and must not be distributed.
+- The workflow stage1-kernel.yml uploads images in private repositories only.
+
+### 下一步 {#packaging-next_action}
+
+- Run tools/pack-mac-seeds.py and tools/mac-seeds/make-seeds.sh from the current source on a Mac.
+
+### 证据 {#packaging-evidence}
+
+- `device`: [The image a14-usb-39, manifest 496a8d0394a3, was written with make-usb.ps1 and starts.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-39.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `fce2243ec9361acbb9e87b2ba94b2683f38e849d`.
+- `device`: [The image a14-usb-38, manifest b72aad034160, was written with make-usb.ps1 and starts.](https://github.com/Ozymadias878/UniXNU-Zenbook/blob/b68392ab145ac012fdadd8f797de29a4fd59a1d7/docs/logs/a14-usb-38.txt)
+  Command: <code>tools\make-usb.ps1 -DiskNumber N -Update, start from the drive, then python tools\read-yoga-boot-log.py E:\UniXNU\macos-27.3-26C5035r\kernel-boot-log.bin</code>. Revision: `0041640cdb18e06785ea2707d2a65e83270d0c91`.
+
+</div>
