@@ -128,6 +128,7 @@ fastboot flash boot_a boot-8gb.img
 | [小米 14](/zh/devices/models/houji) | houji | SM8650 | 5 |
 | [一加 Ace 5 Pro](/zh/devices/models/hummer) | hummer | SM8750 | 2 |
 | [OnePlus Pad 3 Pro \(OPD2513 / OP6547L1, SM8850P, 12 GB RAM, 256 GB SAMSUNG UFS, 3392x2400\) \[12GB+256GB adaptation\]](/zh/devices/models/iceland) | iceland | SM8850P | 3 |
+| [OnePlus 15 \(Infiniti, SM8850 / Canoe\) — hardware source preview](/zh/devices/models/infiniti) | infiniti | SM8850 | 1 |
 | [OnePlus 8 \(instantnoodle / IN2010, SM8250 kona, Adreno 650, QCA6390 Wi-Fi/BT, 1080x2400 panel, A/B slots\): UniXNU with the self-built Kebab kernel patch stack o](/zh/devices/models/instantnoodle) | instantnoodle | SM8250 | 1 |
 | [一加 8 Pro](/zh/devices/models/instantnoodlep) | instantnoodlep | SM8250 | 3 |
 | [小米 13 Ultra](/zh/devices/models/ishtar) | ishtar | SM8550 | 3 |
@@ -182,7 +183,7 @@ fastboot flash boot_a boot-8gb.img
 | [OPPO Pad mini 5G \(OPD2515, SM8845P / Alor\)](/zh/devices/models/opd2515) | opd2515 | SM8845 | 3 |
 | [Orange Pi 5 Plus \(RK3588, 8 GB, SD only, HDMI only\)](/zh/devices/models/opi5plus) | opi5plus | RK3588 | 1 |
 | [Orange Pi 5 \(Rockchip RK3588S\)](/zh/devices/models/orangepi5) | orangepi5 | RK3588 | 1 |
-| [小米 17 Pro](/zh/devices/models/pandora) | pandora | SM8850 | 1 |
+| [小米 17 Pro](/zh/devices/models/pandora) | pandora | SM8850 | 2 |
 | [Google Pixel 7 \(Tensor G2\)](/zh/devices/models/panther) | panther | gs201 | 1 |
 | [OPPO Reno Ace \(PCLM10 / Project 19081, Snapdragon 855+ SM8150-AC\)](/zh/devices/models/pclm10) | pclm10 | SM8150 | 1 |
 | [vivo iQOO Neo 855 \(V1936A, PD1936\), SM8150 v2, 1080x2340 AMOLED @62Hz, UFS 3.x](/zh/devices/models/pd1936) | pd1936 | SM8150 | 1 |
