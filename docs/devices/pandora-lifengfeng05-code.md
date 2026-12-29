@@ -6,7 +6,7 @@
 
 Xiaomi 17 Pro \(pandora, SM8850\) runs iOS 27.3 build 24C69 through the UniXNU tooling in this repository. Configuration exists; firmware, storage, display, input, GPU and network work is still planned, and each area records what it needs next.
 
-Source record: [porting.toml](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/porting.toml), `64258138326e11479326bc720a4a5103779fa650`.
+Source record: [porting.toml](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/porting.toml), `156ea1c160eaed1705af526d07595d8d2a9e800d`.
 
 This page is generated from the device record.
 
@@ -40,18 +40,23 @@ Components: `ArmDTPlatform`, `ArmCpu`, `XnuPrelink`, `DarwinBoot`, `RamBlock`, `
 ### Configuration {#configuration-configuration}
 
 - board.toml sets name pandora, soc SM8850, soc\_source sm8850, kit pandora and os\_profile ios-27.3-24C69 with 16K CPU pages.
-- os-profiles/ios-27.3-24C69/profile.toml selects arch arm64e, iOS 27.3, the 24C69 restore image and only the prelink roots the iOS collection owns.
-- feeds.toml pins sm8850 and unixnu.lock records every resolved source commit.
+- The SM8850 SoC source is local: soc/soc.toml, soc/dts/sm8850.dtsi, soc/configs/sm8850.config and soc/patches/xnu/series, selected by feeds.toml with local = "soc".
+- os-profiles/ios-27.3-24C69 carries its own configs/ipados.config and patches/xnu/series, so the OS layer does not point at another family's section.
+- feeds.toml selects the local SoC manifest because the sm8850 git feed carried no soc.toml and resolve\_soc rejected it.
+- unixnu.lock records every resolved source commit.
 
 ### Procedure {#configuration-procedure}
 
 - Run ./unixnu defconfig pandora\_ipados27\_defconfig -D ../UniXNU along with fetch, status and tree.
-- Run .github/workflows/kernel.yml from Actions with os ios-27.3-24C69.
+- Run tools/build-kernel.sh on a macOS host, or .github/workflows/kernel.yml from Actions with os ios-27.3-24C69.
 
 ### Development findings {#configuration-findings}
 
 - unixnu resolves a device os-profiles directory after the core profiles/os directory, so the 24C69 profile needs no change in UniXNU.
 - unixnu remembers -D only in out/state.json, so every workflow step passes it explicitly.
+- package/PandoraPlatformStubs.c defines the six board hooks ArmCpu links against as no-ops, and \[kernel\] archives builds it into libPandoraPlatform.a before the final link.
+- board.toml sets device\_tree.include\_dirs to soc:dts, so dts/pandora.dts includes the shared sm8850.dtsi instead of carrying a private copy of the GIC and PSCI nodes.
+- A workflow step that pipes unixnu into tee reports tee's status; the job now runs under bash -o pipefail so a failed step fails the job.
 
 ### Completion criteria {#configuration-completion}
 
@@ -67,9 +72,10 @@ Components: `ArmDTPlatform`, `ArmCpu`, `XnuPrelink`, `DarwinBoot`, `RamBlock`, `
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [Board identity, components, archives and payload inputs for pandora.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/board.toml)
-- `source`: [OS profile for Apple build 24C69 on arm64e.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/os-profiles/ios-27.3-24C69/profile.toml)
-- `source`: [Kernel workflow that runs the documented unixnu sequence on macos-26.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/.github/workflows/kernel.yml)
+- `source`: [Board identity, components, archives and payload inputs for pandora.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/board.toml)
+- `source`: [SM8850 SoC manifest with the reviewed source revision.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/soc/soc.toml)
+- `source`: [OS profile for Apple build 24C69 on arm64e.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/os-profiles/ios-27.3-24C69/profile.toml)
+- `source`: [Kernel workflow that runs the documented unixnu sequence on macos-26.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/.github/workflows/kernel.yml)
 
 ## Firmware and boot {#firmware}
 
@@ -93,6 +99,7 @@ Components: `DarwinBoot`.
 ### Development findings {#firmware-findings}
 
 - The firmware volume base and size are unknown until the pandora boot image header is read from the vendor boot image.
+- board.toml keeps the firmware paths as a placeholder: the DSC and FD names are pandoraPkg, which no published UEFI repository provides yet.
 
 ### Completion criteria {#firmware-completion}
 
@@ -108,7 +115,7 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [Firmware section with the pandora DSC and FD paths plus the placeholder preflight.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/board.toml)
+- `source`: [Firmware section with the pandora DSC and FD paths plus the placeholder preflight.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/board.toml)
 
 ## CPU and interrupts {#cpu}
 
@@ -122,7 +129,7 @@ Components: `ArmCpu`.
 
 ### Configuration {#cpu-configuration}
 
-- dts/pandora.dts declares the eight Oryon cores with their MPIDR affinity values and marks cpu0-cpu5 as the E cluster and cpu6-cpu7 as the P cluster.
+- dts/pandora.dts includes soc/dts/sm8850.dtsi and declares the eight Oryon cores with their MPIDR affinity values, cpu0-cpu5 as the E cluster and cpu6-cpu7 as the P cluster.
 
 ### Procedure {#cpu-procedure}
 
@@ -131,7 +138,7 @@ Components: `ArmCpu`.
 
 ### Development findings {#cpu-findings}
 
-- The current device tree carries no GIC or timer bindings beyond what the kernel needs and no clock or interconnect driver exists.
+- The device tree carries only the GIC and timer bindings the kernel needs; no clock or interconnect driver exists.
 
 ### Completion criteria {#cpu-completion}
 
@@ -147,7 +154,7 @@ Components: `ArmCpu`.
 
 ### Evidence {#cpu-evidence}
 
-- `source`: [CPU nodes, affinity values and cluster types.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/dts/pandora.dts)
+- `source`: [CPU nodes, affinity values and cluster types.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/dts/pandora.dts)
 
 ## Memory and DMA {#memory}
 
@@ -165,7 +172,7 @@ Components: `DarwinBoot`.
 
 ### Procedure {#memory-procedure}
 
-- Dump the UEFI memory map and record the free ranges. Set owned\_memory\_size and owned\_memory\_excluded\_ranges from it.
+- Dump the UEFI memory map and record the free ranges, then set owned\_memory\_size and owned\_memory\_excluded\_ranges from it.
 
 ### Development findings {#memory-findings}
 
@@ -185,7 +192,7 @@ Components: `DarwinBoot`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [Placeholder ADT memory window for the boot bring-up.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/board.toml)
+- `source`: [Placeholder ADT memory window for the boot bring-up.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/board.toml)
 
 ## Storage and root {#storage}
 
@@ -200,10 +207,11 @@ Components: `RamBlock`, `VerifiedRoot`.
 ### Configuration {#storage-configuration}
 
 - The ufshc and ufsphy nodes are present and disabled until the addresses are confirmed.
+- CONFIG\_XNU\_NATIVE\_RAM\_BLOCK provides the RAM block device for the Data seed; VerifiedRoot carries the owner root policy.
 
 ### Procedure {#storage-procedure}
 
-- Read the pandora device tree from the vendor boot image and correct the two nodes. Enable them together with a live partition read.
+- Read the pandora device tree from the vendor boot image, correct the two nodes, then enable them together with a live partition read.
 
 ### Development findings {#storage-findings}
 
@@ -223,7 +231,7 @@ Components: `RamBlock`, `VerifiedRoot`.
 
 ### Evidence {#storage-evidence}
 
-- `source`: [Disabled UFS controller and PHY nodes with placeholder addresses.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/dts/pandora.dts)
+- `source`: [Disabled UFS controller and PHY nodes with placeholder addresses.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/dts/pandora.dts)
 
 ## Display {#display}
 
@@ -238,6 +246,7 @@ Components: `GopFramebuffer`.
 ### Configuration {#display-configuration}
 
 - The splash region is declared at 0xfc800000 with length 0x2b00000 for the replaced framebuffer.
+- CONFIG\_XNU\_NATIVE\_LEGACY\_DISPLAY links the legacy display path that GopFramebuffer feeds.
 
 ### Procedure {#display-procedure}
 
@@ -261,7 +270,7 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#display-evidence}
 
-- `source`: [Splash region node applied to the boot image device tree.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/board.toml)
+- `source`: [Splash region node applied to the boot image device tree.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/board.toml)
 
 ## Input {#input}
 
@@ -297,7 +306,7 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#input-evidence}
 
-- `source`: [Button declaration with the three pandora keys.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/dts/pandora.dts)
+- `source`: [Button declaration with the three pandora keys.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/dts/pandora.dts)
 
 ## GPU {#gpu}
 
@@ -333,7 +342,7 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#gpu-evidence}
 
-- `source`: [GPU switch disabled for the SM8850 board.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/configs/pandora_ipados27_defconfig)
+- `source`: [GPU switch disabled for the SM8850 board.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/configs/pandora_ipados27_defconfig)
 
 ## Network {#network}
 
@@ -369,7 +378,7 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#network-evidence}
 
-- `source`: [Component list without network drivers.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/board.toml)
+- `source`: [Component list without network drivers.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/board.toml)
 
 ## Audio {#audio}
 
@@ -405,7 +414,7 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#audio-evidence}
 
-- `source`: [Component list without audio drivers.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/board.toml)
+- `source`: [Component list without audio drivers.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/board.toml)
 
 ## Power {#power}
 
@@ -441,7 +450,7 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#power-evidence}
 
-- `source`: [Payload arguments used for the first test session.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/board.toml)
+- `source`: [Payload arguments used for the first test session.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/board.toml)
 
 ## Image assembly {#packaging}
 
@@ -464,6 +473,8 @@ Components: `XnuPrelink`.
 ### Development findings {#packaging-findings}
 
 - Only the kernel step is automated today.
+- .github/workflows/kernel.yml runs under bash -o pipefail, so a failing unixnu step fails the job instead of reporting tee's status.
+- The macOS job waits on a ubuntu-latest preflight, and tools/retry-kernel-run.py re-queues runs that GitHub cancelled without a runner.
 
 ### Completion criteria {#packaging-completion}
 
@@ -479,7 +490,7 @@ Components: `XnuPrelink`.
 
 ### Evidence {#packaging-evidence}
 
-- `source`: [Kernel workflow with artifact upload of the kernel and every step log.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/.github/workflows/kernel.yml)
+- `source`: [Kernel workflow with artifact upload of the kernel and every step log.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/.github/workflows/kernel.yml)
 
 ## Diagnostics {#diagnostics}
 
@@ -515,6 +526,6 @@ Components: `XnuPrelink`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `source`: [Job summary and log artifact for each run.](https://github.com/lifengfeng05-code/UniXNU/blob/64258138326e11479326bc720a4a5103779fa650/.github/workflows/kernel.yml)
+- `source`: [Job summary and log artifact for each run.](https://github.com/lifengfeng05-code/UniXNU/blob/156ea1c160eaed1705af526d07595d8d2a9e800d/.github/workflows/kernel.yml)
 
 </div>

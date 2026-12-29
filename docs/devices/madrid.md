@@ -6,7 +6,7 @@
 
 Fresh Art v2 hardware and kernel port for V57AP. Boot and peripheral operation require target evidence.
 
-Source record: [porting.toml](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/porting.toml), `01c5112926a19198ba2fa2f3701ea4004cd974db`.
+Source record: [porting.toml](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/porting.toml), `8645545e323bc4c38f09b85feddf04f1b5b5ca9b`.
 
 This page is generated from the device record.
 
@@ -95,7 +95,7 @@ Components: `ArmDTPlatform`.
 
 ### Evidence {#configuration-evidence}
 
-- `source`: [The selected board resolves to V57AP with 107 ordered patches and an explicit IOAudio2 ABI provider.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/board.toml)
+- `source`: [The selected board resolves to V57AP with 107 ordered patches and an explicit IOAudio2 ABI provider.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/board.toml)
 
 ## Firmware and boot {#firmware}
 
@@ -144,7 +144,7 @@ Components: `DarwinBoot`.
 
 ### Evidence {#firmware-evidence}
 
-- `source`: [Four base FDTs share one overlay. V57AP exposes all twelve selected roots in its 301-entry collection.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/evidence/stock.json)
+- `source`: [Four base FDTs share one overlay. V57AP exposes all twelve selected roots in its 301-entry collection.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/evidence/stock.json)
 
 ## CPU and interrupts {#cpu}
 
@@ -219,9 +219,9 @@ Components: `ArmCpu`.
 
 ### Evidence {#cpu-evidence}
 
-- `host`: [With a 100 us QEMU timer and default XNU lock budgets all seven secondary CPUs reported running and received SGI 0. Timer interrupts were observed on cores 0 to 3 before root authentication stopped this run.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/evidence/qemu-peripherals.md)
+- `host`: [With a 100 us QEMU timer and default XNU lock budgets all seven secondary CPUs reported running and received SGI 0. Timer interrupts were observed on cores 0 to 3 before root authentication stopped this run.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/evidence/qemu-peripherals.md)
   Command: <code>python3 tests/qemu/v57ap.py --virtual-luns --peripherals --isolated-net --cpus 8 --timeout 320 --bundle "$BUNDLE" --linked "$LINKED" --trust-cache "$TRUST" --armvirt "$ARMVIRT" --compressor-dir "$TOOLS" --os-image "$OS" --systemos-image "$SYSTEMOS" --virtio-kernel "$LUNS" --output "$OUT"</code>. Revision: `597848db2ddbf19c6502699ddd63093e2a3b6f9c`.
-- `source`: [The ArmCpu weak providers need storage at link time. A board patch defines them without initiating an idle transition.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/patches/xnu/madrid-armcpu.patch)
+- `source`: [The ArmCpu weak providers need storage at link time. A board patch defines them without initiating an idle transition.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/patches/xnu/madrid-armcpu.patch)
 - `host`: [Both kernels passed segment bounds and stack checks. DEVELOPMENT has the counter, RELEASE does not. Full prelink failed separately.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52127360940/job/161185899101)
   Command: <code>bash tools/build.sh reference</code>. Revision: `5647a5018f40ec169c7a880fb4f01b457fa70dbd`.
 - `host`: [All five QEMU guests passed. The max CPU entered the 16 KiB translation regime and the A72 controls did not. The same portable suite passed after each handoff.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52150986297)
@@ -297,7 +297,7 @@ Components: `ArmSmmu4K`.
 
 ### Evidence {#memory-evidence}
 
-- `source`: [The extracted map contains 64 fixed and 12 dynamically allocated reservations. The OTA omits populated RAM banks.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/dts/madrid-reserved.dtsi)
+- `source`: [The extracted map contains 64 fixed and 12 dynamically allocated reservations. The OTA omits populated RAM banks.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/dts/madrid-reserved.dtsi)
 - `host`: [On QEMU max, EL1 addresses for the four 4 KiB offsets matched the inactive ArmSmmu4K entries. Writes to the read-only alias and access to either neighbor were rejected by translation probes.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52150986297)
   Command: <code>MADRID_QEMU_FIRMWARE=/tmp/virtual-panels bash tools/build.sh qemu</code>. Revision: `d5f77d1c03bf4267c568722bacfa1c5936c0d633`.
 - `host`: [The two diskless ArmVirt cases read back the exact Mu RELEASE driver from the firmware volume and verified the DT and dedicated allocation checks. Its SHA256 matched 0ca271b7605b332cc779d7ef1dfb4d9cdaa061804664dfa1eba0f7c533d312fa.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52184857702)
@@ -376,6 +376,7 @@ Components: `ArmSmmu4K`.
 - Optional launchd library inspection found 56 arm64e Mach-O images in 13 text subcaches on the Linux-derived SystemOS. All 461 non-weak load commands had matching index entries. A weak libobjc-env.dylib reference had none. No binding or user execution inferred.
 - Both QEMU DEVELOPMENT kernels now probe non-block VirtIO MMIO nubs. The direct variant still publishes the original OS, SystemOS and Data as separate disks. Only the whole-LUN variant captures transports and publishes the Madrid partition windows.
 - Dodge always attaches the original OS and SystemOS images as read-only raw disks. Data is the only writable guest medium. The host reconstructs and commits its private working copy to the SHNGDATA v1 page store.
+- The f04e2e1 direct kernel with the 01c5112 observer issued 199 OS reads, 82 SystemOS reads and 30 Data reads on both one and eight vCPUs. QMP confirmed read-only, read-only, writable. Neither run wrote a block. Both mounted OS and returned EAUTH 80 before init.
 
 ### Completion criteria {#storage-completion}
 
@@ -391,9 +392,9 @@ Components: `ArmSmmu4K`.
 
 ### Evidence {#storage-evidence}
 
-- `host`: [The c4679f6 24A446 XNU peripheral kernel on virtual LUNs 0 and 4 completed 290 reads without error. OS root lookup and mount returned zero. Root authentication returned 80 and there was no PID 1.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/evidence/qemu-peripherals.md)
+- `host`: [The c4679f6 24A446 XNU peripheral kernel on virtual LUNs 0 and 4 completed 290 reads without error. OS root lookup and mount returned zero. Root authentication returned 80 and there was no PID 1.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/evidence/qemu-peripherals.md)
   Command: <code>python3 tests/qemu/v57ap.py --virtual-luns --peripherals --isolated-net --cpus 8 --timeout 320 --bundle "$BUNDLE" --linked "$LINKED" --trust-cache "$TRUST" --armvirt "$ARMVIRT" --compressor-dir "$TOOLS" --os-image "$OS" --systemos-image "$SYSTEMOS" --virtio-kernel "$LUNS" --output "$OUT"</code>. Revision: `597848db2ddbf19c6502699ddd63093e2a3b6f9c`.
-- `source`: [The reference inclusive bounds give 252954611 sectors. Both CRCs and complete partition arrays must agree.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/package/layout.toml)
+- `source`: [The reference inclusive bounds give 252954611 sectors. Both CRCs and complete partition arrays must agree.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/package/layout.toml)
 - `host`: [Python and C agreed on both logical units, overflow bounds, misalignment, redundant headers and recomputed table mutations. A changed generation and a failed read clear the result.](https://uefi.org/specs/UEFI/2.11/05_GUID_Partition_Table_Format.html)
   Command: <code>python3 tools/test_drivers.py</code>. Revision: `fc2f65e4a5a2ebb8d58b138dfc2294ae07cd0154`.
 - `host`: [A QEMU UFS device with only LUNs 0 and 4 exposed both GPT pairs. The guest verified first and partial last pages and rejected a stale device generation.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52169864934/job/161322202358)
@@ -468,9 +469,9 @@ Components: `GopFramebuffer`.
 
 ### Evidence {#display-evidence}
 
-- `host`: [DarwinBoot delivered 800x600x32 GOP and XNU submitted two independent VirtIO 2D scanouts. RGB matched each native panel test pattern byte for byte.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/evidence/qemu-peripherals.md)
+- `host`: [DarwinBoot delivered 800x600x32 GOP and XNU submitted two independent VirtIO 2D scanouts. RGB matched each native panel test pattern byte for byte.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/evidence/qemu-peripherals.md)
   Command: <code>python3 tests/qemu/v57ap.py --virtual-luns --peripherals --isolated-net --cpus 8 --timeout 320 --bundle "$BUNDLE" --linked "$LINKED" --trust-cache "$TRUST" --armvirt "$ARMVIRT" --compressor-dir "$TOOLS" --os-image "$OS" --systemos-image "$SYSTEMOS" --virtio-kernel "$LUNS" --output "$OUT"</code>. Revision: `597848db2ddbf19c6502699ddd63093e2a3b6f9c`.
-- `source`: [The links share controller references and need independent panel and TE selection.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/drivers/MadridDisplay.cpp)
+- `source`: [The links share controller references and need independent panel and TE selection.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/drivers/MadridDisplay.cpp)
 - `host`: [The control guest exercised both no-display and 800x600 input, including the new geometry checker. Neither was classified as a Madrid panel.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52149881645)
   Command: <code>bash tools/build.sh qemu</code>. Revision: `177eeb16798806c3ee54be83e2c44ff95f919294`.
 - `host`: [The panel tests recorded 1208x2624 at 4832 bytes per row and 596x976 at 2384. Both independent VM boots passed all eleven checkpoints. QMP captured the actual UniXNU menus at these resolutions.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52150986297)
@@ -539,9 +540,9 @@ Components: `QcomGeniSpi`.
 
 ### Evidence {#input-evidence}
 
-- `host`: [The development kernel observed SYN reports for QMP-driven events on both tablet queues and on the keyboard queue. USB HID coverage is from the independent EL1 guest.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/evidence/qemu-peripherals.md)
+- `host`: [The development kernel observed SYN reports for QMP-driven events on both tablet queues and on the keyboard queue. USB HID coverage is from the independent EL1 guest.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/evidence/qemu-peripherals.md)
   Command: <code>python3 tests/qemu/v57ap.py --virtual-luns --peripherals --isolated-net --cpus 8 --timeout 320 --bundle "$BUNDLE" --linked "$LINKED" --trust-cache "$TRUST" --armvirt "$ARMVIRT" --compressor-dir "$TOOLS" --os-image "$OS" --systemos-image "$SYSTEMOS" --virtio-kernel "$LUNS" --output "$OUT"</code>. Revision: `597848db2ddbf19c6502699ddd63093e2a3b6f9c`.
-- `source`: [The rear controller reports 976 by 596. The same orientation as the front panel would misroute touches.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/drivers/Madrid.c)
+- `source`: [The rear controller reports 976 by 596. The same orientation as the front panel would misroute touches.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/drivers/Madrid.c)
 - `host`: [Both SPI models passed version, IC and IRQ binding, six-byte TX-only sync, one-shot delivery retry, malformed frame, bus failure, timeout, release and reprobe checks. HID parsing used the IRQ output.](https://github.com/goodix/goodix_ts_berlin)
   Command: <code>python3 tools/test_drivers.py --hid</code>. Revision: `6c4b81587d43cf4ebf59cc63fe2916d77e4e8ce2`.
 - `host`: [Both synthetic controllers passed simultaneous contact, allocation and delivery failure, release and termination retry, removal and reference ownership tests with a host-only IOHIDDevice double.](https://github.com/apple-oss-distributions/IOHIDFamily)
@@ -605,9 +606,9 @@ Components: `ArmSmmu4K`.
 
 ### Evidence {#gpu-evidence}
 
-- `host`: [VirtIO GPU 2D accepted both XNU backing lists and flushed 1208x2624 and 596x976 surfaces. This does not exercise Adreno or NativeMetal.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/evidence/qemu-peripherals.md)
+- `host`: [VirtIO GPU 2D accepted both XNU backing lists and flushed 1208x2624 and 596x976 surfaces. This does not exercise Adreno or NativeMetal.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/evidence/qemu-peripherals.md)
   Command: <code>python3 tests/qemu/v57ap.py --virtual-luns --peripherals --isolated-net --cpus 8 --timeout 320 --bundle "$BUNDLE" --linked "$LINKED" --trust-cache "$TRUST" --armvirt "$ARMVIRT" --compressor-dir "$TOOLS" --os-image "$OS" --systemos-image "$SYSTEMOS" --virtio-kernel "$LUNS" --output "$OUT"</code>. Revision: `597848db2ddbf19c6502699ddd63093e2a3b6f9c`.
-- `source`: [The currently catalogued NativeMetal chain pulls in a different Adreno platform. Madrid does not enable those providers.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/drivers/Madrid.c)
+- `source`: [The currently catalogued NativeMetal chain pulls in a different Adreno platform. Madrid does not enable those providers.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/drivers/Madrid.c)
 - `host`: [The inactive GPU table resolved all four 4 KiB leaves of the physical page shared with the live 16 KiB EL1 test. No hardware commands were submitted.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52150986297)
   Command: <code>MADRID_QEMU_FIRMWARE=/tmp/virtual-panels bash tools/build.sh qemu</code>. Revision: `d5f77d1c03bf4267c568722bacfa1c5936c0d633`.
 - `host`: [Prior to extending GPU metadata the translated DSI-1 and DSI-2 tests matched 774 and 143 actual CPU pages to 3096 and 572 GPU leaves respectively. These are synthetic ramfb mappings.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52176048381)
@@ -656,11 +657,11 @@ Components: `ArmSmmu4K`.
 
 ### Evidence {#network-evidence}
 
-- `host`: [An isolated VirtIO network exchanged a local ARP request and response with the restricted QEMU gateway from XNU. No external connectivity was tested.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/evidence/qemu-peripherals.md)
+- `host`: [An isolated VirtIO network exchanged a local ARP request and response with the restricted QEMU gateway from XNU. No external connectivity was tested.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/evidence/qemu-peripherals.md)
   Command: <code>python3 tests/qemu/v57ap.py --virtual-luns --peripherals --isolated-net --cpus 8 --timeout 320 --bundle "$BUNDLE" --linked "$LINKED" --trust-cache "$TRUST" --armvirt "$ARMVIRT" --compressor-dir "$TOOLS" --os-image "$OS" --systemos-image "$SYSTEMOS" --virtio-kernel "$LUNS" --output "$OUT"</code>. Revision: `597848db2ddbf19c6502699ddd63093e2a3b6f9c`.
-- `source`: [The allocation request does not specify a working WLAN transport.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/dts/madrid-reserved.dtsi)
-- `source`: [Passive FIG and WCN8850 power and control paths with IOVA holes.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/dts/madrid-wireless.dtsi)
-- `source`: [The driver alias is 17cb:1111. Neither firmware family nor board revision was selected.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/evidence/firmware.json)
+- `source`: [The allocation request does not specify a working WLAN transport.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/dts/madrid-reserved.dtsi)
+- `source`: [Passive FIG and WCN8850 power and control paths with IOVA holes.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/dts/madrid-wireless.dtsi)
+- `source`: [The driver alias is 17cb:1111. Neither firmware family nor board revision was selected.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/evidence/firmware.json)
 
 ## Audio {#audio}
 
@@ -717,9 +718,9 @@ Components: `NativeIOA2Audio`.
 
 ### Evidence {#audio-evidence}
 
-- `host`: [The XNU PCM\_INFO request succeeded for 48 kHz stereo. Audio sample readback is an independent EL1 test. The whole-LUN run used the null audio backend.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/evidence/qemu-peripherals.md)
+- `host`: [The XNU PCM\_INFO request succeeded for 48 kHz stereo. Audio sample readback is an independent EL1 test. The whole-LUN run used the null audio backend.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/evidence/qemu-peripherals.md)
   Command: <code>python3 tests/qemu/v57ap.py --virtual-luns --peripherals --isolated-net --cpus 8 --timeout 320 --bundle "$BUNDLE" --linked "$LINKED" --trust-cache "$TRUST" --armvirt "$ARMVIRT" --compressor-dir "$TOOLS" --os-image "$OS" --systemos-image "$SYSTEMOS" --virtio-kernel "$LUNS" --output "$OUT"</code>. Revision: `597848db2ddbf19c6502699ddd63093e2a3b6f9c`.
-- `source`: [The speaker path requires mask 7. The independent actuator needs a complete operations table and never implies firmware readiness.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/drivers/Madrid.c)
+- `source`: [The speaker path requires mask 7. The independent actuator needs a complete operations table and never implies firmware readiness.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/drivers/Madrid.c)
 - `host`: [The post-build donor check verified all 197 IOAudio2Device vtable slots. The verified assembly matched the kernel build input. The overall job failed separately on signing and prelink.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52124664241/job/161177322879)
   Command: <code>bash tools/build.sh audio</code>. Revision: `c23ee297da5cc966886bfaf3de120ac9d6226582`.
 - `host`: [All 197 slots matched. The validated assembly was byte-identical to the compiled input.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52127360940/job/161185899101)
@@ -769,7 +770,7 @@ Components: `NativeIOA2Audio`.
 
 ### Evidence {#power-evidence}
 
-- `source`: [Board callback storage establishes a static interface without declaring display or GPU activity.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/configs/madrid_defconfig)
+- `source`: [Board callback storage establishes a static interface without declaring display or GPU activity.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/configs/madrid_defconfig)
 
 ## Image assembly {#packaging}
 
@@ -886,9 +887,9 @@ Components: `XnuPrelink`, `DarwinBoot`.
 
 ### Evidence {#packaging-evidence}
 
-- `host`: [The portable runtime with the c4679f6 whole-LUN kernel, matching ArmVirt and unmodified 24A446 trust input reached root authentication. Only source and measurements are published.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/evidence/qemu-peripherals.md)
+- `host`: [The portable runtime with the c4679f6 whole-LUN kernel, matching ArmVirt and unmodified 24A446 trust input reached root authentication. Only source and measurements are published.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/evidence/qemu-peripherals.md)
   Command: <code>python3 tests/qemu/v57ap.py --virtual-luns --peripherals --isolated-net --cpus 8 --timeout 320 --bundle "$BUNDLE" --linked "$LINKED" --trust-cache "$TRUST" --armvirt "$ARMVIRT" --compressor-dir "$TOOLS" --os-image "$OS" --systemos-image "$SYSTEMOS" --virtio-kernel "$LUNS" --output "$OUT"</code>. Revision: `597848db2ddbf19c6502699ddd63093e2a3b6f9c`.
-- `source`: [The 96 MiB partition leaves 65536 bytes beyond the configured maximum. The upstream packaging limit caps ASCII arguments at 999 bytes.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/package/check.py)
+- `source`: [The 96 MiB partition leaves 65536 bytes beyond the configured maximum. The upstream packaging limit caps ASCII arguments at 999 bytes.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/package/check.py)
 - `host`: [The AArch64 EFI boot service driver passed the PE check at 48640 bytes and SHA-256 c051278be36da025f094e1802e1d597462cc072454ccf4dfa11cf10e15bcf343.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52124664241/job/161177323205)
   Command: <code>bash tools/build.sh package</code>. Revision: `c23ee297da5cc966886bfaf3de120ac9d6226582`.
 - `host`: [A newly built arm64e fixture passed strict codesign verification with 16384-byte pages.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52127360940/job/161185899101)
@@ -1003,6 +1004,7 @@ Components: `XnuPrelink`, `DarwinBoot`.
 - Root review reports offline subcache observations independently of PID 1, launchd exec and EL0. Aliases use the same image address and cycles are visited once.
 - Check six XNU peripheral counters for the direct and LUN test variants. With --peripherals, require guest queue progress and both framebuffers regardless of the selected disk layout. Kernel results still depend on execution in QEMU.
 - Record the observed QMP access modes in dodge\_data.access and require read-only OS and SystemOS plus writable Data before publishing the session. Negative tests cover unexpected write access on either original, read-only Data and absent observations.
+- Both measured three-disk runs reached the same active OS checkpoint and empty snapshot tree. The first post-mount panic followed the root authentication result and preceded the debugger exception. Both registration frames and three input channels passed. A separate EL1 Data write, flush and cold read passed without mounting APFS.
 
 ### Completion criteria {#diagnostics-completion}
 
@@ -1018,9 +1020,9 @@ Components: `XnuPrelink`, `DarwinBoot`.
 
 ### Evidence {#diagnostics-evidence}
 
-- `host`: [The 597848d observer confirmed all seven c4679f6 development endpoints, two matching scanouts and all three input paths with zero failed endpoint bits. Root authentication still stopped the boot.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/evidence/qemu-peripherals.md)
+- `host`: [The 597848d observer confirmed all seven c4679f6 development endpoints, two matching scanouts and all three input paths with zero failed endpoint bits. Root authentication still stopped the boot.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/evidence/qemu-peripherals.md)
   Command: <code>python3 tests/qemu/v57ap.py --virtual-luns --peripherals --isolated-net --cpus 8 --timeout 320 --bundle "$BUNDLE" --linked "$LINKED" --trust-cache "$TRUST" --armvirt "$ARMVIRT" --compressor-dir "$TOOLS" --os-image "$OS" --systemos-image "$SYSTEMOS" --virtio-kernel "$LUNS" --output "$OUT"</code>. Revision: `597848db2ddbf19c6502699ddd63093e2a3b6f9c`.
-- `source`: [Invalid phandles, mismatched capacities, malformed payloads and unsupported orientations fail closed.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/tools/test_hardware.py)
+- `source`: [Invalid phandles, mismatched capacities, malformed payloads and unsupported orientations fail closed.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/tools/test_hardware.py)
 - `host`: [Nine dependencies of IOStorageFamily, IOAudio2Family and IOSurface linked in memory with no unresolved references. This did not qualify a complete system or produce an image.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52132877822/job/161203617312)
   Command: <code>bash tools/build.sh frameworks</code>. Revision: `9b49663af41c8f8493102e0c341c5ac82538ae8a`.
 - `host`: [Both x86\_64 and AArch64 passed AddressSanitizer, UndefinedBehaviorSanitizer, driver fixtures, 34 hardware checks and 54 metal schema/plan tests. Neither job runs XNU.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52145222653)
@@ -1096,7 +1098,7 @@ Components: `XnuPrelink`, `DarwinBoot`.
 
 ### Evidence {#camera-evidence}
 
-- `source`: [Two sensors share address 0x10 on different GENI I2C controllers.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/dts/madrid-cameras.dtsi)
+- `source`: [Two sensors share address 0x10 on different GENI I2C controllers.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/dts/madrid-cameras.dtsi)
 - `host`: [Both native Linux architectures passed 35 hardware tests, all nine camera identities and the exclusive flash lease checks. No physical camera was activated.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52146484162)
   Command: <code>python3 tools/test_hardware.py -v &amp;&amp; python3 tools/test_drivers.py</code>. Revision: `e752ddbefcd80a7f0e1e2d1332c1f12e133dc090`.
 
@@ -1157,7 +1159,7 @@ Components: `XnuPrelink`, `DarwinBoot`.
 
 ### Evidence {#sensors-evidence}
 
-- `source`: [Proximity and vector events require service identity in addition to the message number.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/drivers/Madrid.c)
+- `source`: [Proximity and vector events require service identity in addition to the message number.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/drivers/Madrid.c)
 - `host`: [Decoding real compiled descriptors with a synthetic QRTR peer produced accelerometer -102/-204/-306, gyro and compass 1000/2000/3000 in milli-units, 1 lux and Consumer presence 255. Queue overflow, retry, resubscription and restart cases passed.](https://github.com/UniXNU/QcomQshSensors)
   Command: <code>python3 tools/test_drivers.py --hid</code>. Revision: `6fd6328913a59247ad386d10496faa49011738b8`.
 
@@ -1214,7 +1216,7 @@ Components: `XnuPrelink`, `DarwinBoot`.
 
 ### Evidence {#video-evidence}
 
-- `source`: [The codec depends on its reserved memory and an interrupt route before any session can run.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/dts/madrid.dts)
+- `source`: [The codec depends on its reserved memory and an interrupt route before any session can run.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/dts/madrid.dts)
 
 ## baseband {#baseband}
 
@@ -1267,7 +1269,7 @@ Components: `XnuPrelink`, `DarwinBoot`.
 
 ### Evidence {#baseband-evidence}
 
-- `source`: [The modem and ADSP have different PAS regions and cannot share a firmware tuple.](https://github.com/Logic-Studio/UniXNU-madrid/blob/01c5112926a19198ba2fa2f3701ea4004cd974db/firmware.toml)
+- `source`: [The modem and ADSP have different PAS regions and cannot share a firmware tuple.](https://github.com/Logic-Studio/UniXNU-madrid/blob/8645545e323bc4c38f09b85feddf04f1b5b5ca9b/firmware.toml)
 - `host`: [The AArch64 runner passed SMP2P malformed header, route, sample order and restart tests. No hardware messages sent.](https://github.com/Logic-Studio/UniXNU-madrid/actions/runs/52145222653/job/161243179911)
   Command: <code>python3 tools/test_drivers.py</code>. Revision: `422171f21ce5bfced4f94b7d6b5dc58b4b204a6e`.
 
