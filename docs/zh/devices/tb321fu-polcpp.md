@@ -6,7 +6,7 @@
 
 Lenovo Legion Y700 \(2025\). The UEFI, its v2 boot image and the macOS payload build here. Every image boots from RAM with fastboot boot, and every watchdog bite lands in fastboot. Stages 1 to 4b \(2026-12-07 and 2026-12-08\): the a97c57c UEFI draws the UniXNU menu, the stage 2 image \(boot image sha256 a5b03f08\) boots the payload to DarwinBoot's hand-off, and the stage 3 images \(d22b338c and 0a8ff0a6\) run the kernel to its wait for the root device, the deadline bite and the hang bite each landing in fastboot. The stage 4 image \(038d5e92\) puts the kernel console on the USB cable, the stage 4-smp image \(1bb845b6\) runs all eight cores to the deadline, and the stage 4b image \(f6d9e8e7\) reaches the same deadline with slot a active. Stage 5 \(2026-12-09, port 1aa572f\): the kernel reads the bounds of userdata \(stage 5a image 3bc6f1df\), MicroOS writes the root image to userdata and reads it back byte equal, and the kernel reads all three of its windows as built \(stage 5c image 9abe38ba\). Stage 6 \(2026-12-09, port 24ec971\): the kernel mounts the root from the OS window, a bare APFS container with no partition map, mounts Data and starts launchd \(stage 6a image c4e8f711\). The boot log lands in its window at the end of userdata, and MicroOS reads it back \(stage 6b image 2f8df811\). Data persists across boots in the store: the second boot mounts the checkpoint the first one wrote \(stage 6c-first image 24557af2, then stage 6c image ffe0fad9\). Without the owner tool each stage 6 boot ends about 122 s in, at launchd's mount-phase-1: Apple's apfs\_boot\_util cannot make a VM volume on the read only root, and launchd panics. With UniXNU's owner apfs\_boot\_util in its place, mount-phase-1 and mount-phase-2 run it, the boot tasks go on to init\_exclavekit, and about 1 s later launchd exits with SIGABRT, which ends the boot \(2026-12-09, port 32aafd1, stage 6c-first image c8834377\). Before its first boot task launchd prints failed to find AppleKeyStore service. Stages 7c-first and 7c add the key store service \(2026-12-10, port 95139c1\); the first boot of 7c-first with it still ended in launchd's SIGABRT, and the initproc trace placed the abort in libsystem\_darwin's os\_lockdown\_mode\_enabled. tb321fu-lockdown-mode-state-public.patch adds security.mac.lockdown\_mode\_state\_public, after which launchd passes Early boot complete and starts WindowServer \(stage 7c-first image cc9d977d\). Stages 7f-first and 7f add the display; WindowServer runs to the 480 s deadline without opening it \(stage 7f-first image 81277da5\). The next port starts the software AES provider and the Ethernet controller WindowServer waits on, and WindowServer opens the display and aborts on SkyLight's No suitable Metal devices present after 30 seconds \(stage 7g-first image 46730694; the crash trace at 28d702f6 names it\). Stages 7i-first to 7p carry the GPU ladder from the GMU through the command processor, zap shader and Metal device, the half float copy controls, all eight cores with ArmCpu's SPI IPIs, and 7p's performance level 8, fb-half-rate 20 and awake job. Stages 7l-first to 7n-first booted the level 10 device; 7o-first and 7p have not booted.
 
-源记录: [porting.toml](https://github.com/PolCPP/unixnu-y700-gen3/blob/a5be62891811d5b7732a566d1a73a5335aad3866/porting.toml), `a5be62891811d5b7732a566d1a73a5335aad3866`.
+源记录: [porting.toml](https://github.com/PolCPP/unixnu-y700-gen3/blob/5f5c3808314a5956a8c992c8ef1c0c59f3b45f85/porting.toml), `5f5c3808314a5956a8c992c8ef1c0c59f3b45f85`.
 
 本页按设备记录自动生成。
 
@@ -89,7 +89,8 @@ Lenovo Legion Y700 \(2025\). The UEFI, its v2 boot image and the macOS payload b
 - 2026-12-30: board.toml says supports-lotx = 1, because macOS's PowerUIAgent decides once at its start whether a charge limit is supported, before our battery appears. patches/submodules/ArmDTPlatform.patch keeps the plain nub away from /options, so programs' NVRAM writes reach IODTNVRAM \(memory only, lost at a restart\); patches/unixnu/nvram-room.patch gives it 6 KiB. Both apply to the pinned commits.
 - 2026-12-30: patches/nativemetal/0009-ray-tracing-in-software.patch \(MIT\) applies after 0001 to 0008 on the pinned commit. Its ray\_walk.inc and ray\_build.inc came out byte for byte the same when made again from its own .metal files with cpp/ray/make.py.
 - 2026-12-30: patches/nativemetal 0010 to 0016 \(MIT\) apply after 0001 to 0009 on the pinned commit. With all of them ray\_walk.inc and ray\_build.inc came out byte for byte the same when made again from their .metal files with cpp/ray/make.py.
-- PR \#3 \(ainexur68\): temporary client XR10 compatibility patch, now 0018-xr10-client-fallback.patch and changed in two places by us, applies after 0001 to 0016 on the current locked NativeMetal pin; there is no 0017; exact PR144/145 integration is separate.
+- PR \#3 \(ainexur68\): temporary client XR10 compatibility patch, now 0018-xr10-client-fallback.patch and changed in two places by us, applies after 0001 to 0016 on the current locked NativeMetal pin; exact PR144/145 integration is separate.
+- 2026-12-30: patches/nativemetal 0017 \(curves\), 0019 \(experiment with the ray instruction, with parts of Mesa, MIT\) and 0020 apply in order with all others on the pinned commit; ray\_walk.inc and ray\_build.inc came out byte for byte the same when made again. patches/xnu-12377/tb321fu-exec-stand-in-launch-type.patch lets the kernel start unixnu-absentd in place of the two daemons that deny-exec refuses.
 
 ### 完成条件 {#configuration-completion}
 
@@ -398,7 +399,7 @@ Lenovo Legion Y700 \(2025\). The UEFI, its v2 boot image and the macOS payload b
 
 ### 证据 {#display-evidence}
 
-- `device`: [On 2026-12-15 the TB321FU panel visibly displayed the macOS 27.3 first-boot Language Chooser; the 7p-grant console log shows level 9 and 10 ok, WindowServer PID 109 and Language Chooser PID 242 with sustained Metal submits, and 1240 half-float swaps/copies in the first 183 s.](https://github.com/PolCPP/unixnu-y700-gen3/blob/a5be62891811d5b7732a566d1a73a5335aad3866/docs/PORT-REFERENCE.md)
+- `device`: [On 2026-12-15 the TB321FU panel visibly displayed the macOS 27.3 first-boot Language Chooser; the 7p-grant console log shows level 9 and 10 ok, WindowServer PID 109 and Language Chooser PID 242 with sustained Metal submits, and 1240 half-float swaps/copies in the first 183 s.](https://github.com/PolCPP/unixnu-y700-gen3/blob/5f5c3808314a5956a8c992c8ef1c0c59f3b45f85/docs/PORT-REFERENCE.md)
   Command: <code>fastboot boot out/7p-grant/boot-7p-grant.img</code>. Revision: `0527653936d218e3ab0f4c6d1b7f860064e5cdaa`.
 
 ## 输入 {#input}
@@ -498,6 +499,7 @@ Lenovo Legion Y700 \(2025\). The UEFI, its v2 boot image and the macOS payload b
 - 2026-12-30, image ee9c4e47 from memory: ray tracing in software now also has boxes and intersection functions \(0010\), vertex and fragment functions \(0011\), instances of instances up to 32 levels \(0015\) and motion \(0016\), still only with NATIVE\_METAL\_RAY\_TRACING=1. On the tablet: sem 271295 rays compared with an M3, 0 wrong; early 112 checks, draw 25, obj 77, levels 61, motion 74, all right.
 - 2026-12-30: 0012 lets the thread that waits for a small job hand it over itself. Wait and encoding of a job of 1000 dispatches, medians on an idle tablet against 505c2367: one encoder 2041 to 1676 us, one encoder each 3244 to 2640 us; under background load -2 and +1 %. 19 other figures within 1.4 %. tests/gpu/inlinewaiters.cpp checks the rule on a computer. 0013 makes \[\[early\_fragment\_tests\]\] hold, 0014 keeps residency sets after a split.
 - PR \#3: map client 552/554 drawables and color PSOs to 80, 553/555 to 81; preserve native format 94; reject unsupported packed XR textures instead of reinterpreting their memory. Our changes: the hooks end in tail calls, because the driver has no unwind tables and an exception through them ended the app, and a format set before the device is replaced when the device is set. On the tablet, 2026-12-30: Photos shows a test picture large, 8 of 8 colours exact, and its editor works.
+- 2026-12-30: curves \(0017\) had 71 checks right on the tablet with image cc5cec3e and 76 on an M3. 0020 gives shaders that cannot ask for curves the code they had before 0017; on the tablet: image 31ccadb7, 2026-12-31: curves 82 of 82 checks right, short and full \(41 and 74 s\); sem 271,295 rays, 0 wrong \(51 s\), and as many again with the geometry types known only at run time, 0 wrong \(58 s\). The ray\_intersection instruction of the Adreno 750 \(0019, off, for tests/gpu/ray/hw.mm only\) was right on every stage with image cc5cec3e; 65,536 random rays in one job, million rays a second, software and chip: 513 triangles 5.5 and 54, 1,000 6.7 and 68, 65,536 1.5 and 20, a million 0.54 and 7.9. docs/llm/ray-hardware.md has what it needs.
 
 ### 完成条件 {#gpu-completion}
 
@@ -505,7 +507,7 @@ Lenovo Legion Y700 \(2025\). The UEFI, its v2 boot image and the macOS payload b
 
 ### 当前范围 {#gpu-limits}
 
-- Ray tracing is software and off for apps; curves, intersection function buffers, direct access to intersection results, rays from indirect command buffers and Metal 4 are missing, an error can land on a neighbouring command buffer, no real app was tried, and the hardware the GPU has for it is not used. The Metal translator has no mesh functions or tessellation. A job cannot be interrupted: the picture stands still until a long one ends or is thrown away after 1 to 1.5 s, and its program is not told. docs/WHAT-WORKS.md lists what is not translated.
+- Ray tracing is software and off for apps; intersection function buffers, direct access to intersection results, rays from indirect command buffers and Metal 4 are missing, an error can land on a neighbouring command buffer, no real app was tried, and the hardware the GPU has for it is used only in an experiment no app can reach. The Metal translator has no mesh functions or tessellation. A job cannot be interrupted: the picture stands still until a long one ends or is thrown away after 1 to 1.5 s, and its program is not told. docs/WHAT-WORKS.md lists what is not translated.
 
 ### 下一步 {#gpu-next_action}
 
@@ -514,8 +516,8 @@ Lenovo Legion Y700 \(2025\). The UEFI, its v2 boot image and the macOS payload b
 
 ### 证据 {#gpu-evidence}
 
-- `source`: [smcCall waits up to 30 s for TrustZone's kScmInterrupted resumes, yielding every 64 resumes, so PAS\_INIT\_IMAGE can finish its zap load instead of failing after 21 resumes.](https://github.com/PolCPP/unixnu-y700-gen3/blob/a5be62891811d5b7732a566d1a73a5335aad3866/package/gpu/Gpu.cpp)
-- `device`: [On 2026-12-15 level 10 published AGXAccelerator; WindowServer and Language Chooser opened it, issued Metal submits, and rendered the first-boot UI visibly on the TB321FU panel with zero hangs or faults.](https://github.com/PolCPP/unixnu-y700-gen3/blob/a5be62891811d5b7732a566d1a73a5335aad3866/docs/PORT-REFERENCE.md)
+- `source`: [smcCall waits up to 30 s for TrustZone's kScmInterrupted resumes, yielding every 64 resumes, so PAS\_INIT\_IMAGE can finish its zap load instead of failing after 21 resumes.](https://github.com/PolCPP/unixnu-y700-gen3/blob/5f5c3808314a5956a8c992c8ef1c0c59f3b45f85/package/gpu/Gpu.cpp)
+- `device`: [On 2026-12-15 level 10 published AGXAccelerator; WindowServer and Language Chooser opened it, issued Metal submits, and rendered the first-boot UI visibly on the TB321FU panel with zero hangs or faults.](https://github.com/PolCPP/unixnu-y700-gen3/blob/5f5c3808314a5956a8c992c8ef1c0c59f3b45f85/docs/PORT-REFERENCE.md)
   Command: <code>fastboot boot out/7p-grant/boot-7p-grant.img</code>. Revision: `0527653936d218e3ab0f4c6d1b7f860064e5cdaa`.
 
 ## 网络 {#network}
@@ -608,7 +610,7 @@ Lenovo Legion Y700 \(2025\). The UEFI, its v2 boot image and the macOS payload b
 
 ### 证据 {#audio-evidence}
 
-- `source`: [Speakers and microphones work.](https://github.com/PolCPP/unixnu-y700-gen3/blob/a5be62891811d5b7732a566d1a73a5335aad3866/docs/WHAT-WORKS.md)
+- `source`: [Speakers and microphones work.](https://github.com/PolCPP/unixnu-y700-gen3/blob/5f5c3808314a5956a8c992c8ef1c0c59f3b45f85/docs/WHAT-WORKS.md)
 
 ## 电源 {#power}
 
@@ -730,6 +732,7 @@ Lenovo Legion Y700 \(2025\). The UEFI, its v2 boot image and the macOS payload b
 - 2026-12-30: the start menu, the logo and the bar are drawn across for a tablet held with the panel's top to the left, as macOS shows its picture \(dualboot/main.c, splash.h, art.m, and the bar in package/Display.cpp\). The first turned version had the top to the right and stood upside down, though the menu worked. Now they stand upright, judged by eye on the tablet \(image 2453a2e3\). Android starts from the menu at 97 and 98 % battery and hangs at exactly 100 %, as with Lenovo's own boot\_a. scripts/check-tb321fu-payload.py knows the login screen's program and its LaunchAgent.
 - 2026-12-30: Android started from memory with image 9580b825 at 84 % battery, charging, no crashes, Wi-Fi on. With image 2453a2e3 Android was chosen in the menu while a charge pause \(limit 75 at 87 %\) was active in macOS: it starts, reports power and charging, no crashes, Wi-Fi on. A rising percentage was not seen, the look was too short.
 - scripts/check-tb321fu-link-objects.py \(pull request 2\) reads every object of the kernel's link.filelist before the link and refuses one that is not arm64e, was built for another platform or version, or lies outside the build tree. On a Mac, with the kernel build of 2026-12-30: 1093 of 1093 objects right, 1089 of the list and four extras.
+- 2026-12-30: the add-on now carries UniXNU's unixnu-absentd as bin/unixnu-absentd, from lab/pack-metal.sh and from the package workflow, with its hash in the trust cache; check-tb321fu-payload.py knows it. Without it launchd keeps the requests to mobileactivationd and cryptexd for ever, and powerd hangs some time after each start: in all versions up to ee9c4e47. With image 9f34a365 both answer after 0.6 ms; powerd after 95 minutes: yes, for 99 minutes. At 00:30:33 its hourly job asked the refused service, had the error after 1 ms \(Failed to get activation state\) and went on. The workflow's trust cache step was run on a Mac only and stops there, with this change and without it, because the check expects each job of package/LaunchDaemons with its program and the workflow packs the jobs alone.
 
 ### 完成条件 {#packaging-completion}
 
@@ -802,6 +805,7 @@ Lenovo Legion Y700 \(2025\). The UEFI, its v2 boot image and the macOS payload b
 - tests/extras/link-objects-test.py \(pull request 2\) gives the check of the link objects made-up files: right ones, an old version, another platform or processor, cut off, missing and outside the tree. Its three tests pass on Ubuntu and on macOS.
 - 2026-12-30: tests/wifi-rest and tests/wakepress run the Wi-Fi bridge, the buttons and the sleep on a computer with a pretended clock. tests/gpu/ray has draw, early, levels and motion beside rttest, sem and obj.
 - PR \#3: tests/gpu/xr10-fallback-test.py checks 1025 formats and true source paths; xr10-client-probe.m draws a triangle and reads the expected BGRA8 bytes. Both pass, the probe on the tablet on 2026-12-30.
+- 2026-12-30: tests/ask.c asks the two refused services with a time limit of 3 s. tests/gpu/ray has curves and hw as well, and sem tests both walks, with and without curves \(-types\). lab/pack-metal.sh builds the stand-in for the refused services.
 
 ### 完成条件 {#diagnostics-completion}
 
